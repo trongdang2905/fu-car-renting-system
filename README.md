@@ -1,0 +1,1 @@
+[![Java CI with Maven](https://github.com/trongdang2905/fu-car-renting-system/actions/workflows/ci-application.yml/badge.svg)](https://github.com/trongdang2905/fu-car-renting-system/actions/workflows/ci-application.yml)
