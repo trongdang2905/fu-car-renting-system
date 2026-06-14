@@ -19,6 +19,21 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    services:
+      sqlserver:
+        image: ://microsoft.com
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "YourSecurePassword123!"
+        ports:
+          - 1433:1433
+        # Đợi SQL Server khởi động hoàn tất trước khi chạy mã kiểm thử phía dưới
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'YourSecurePassword123!' -Q 'SELECT 1' -C"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
     - uses: actions/checkout@v4
     - name: Set up JDK 21
@@ -29,9 +44,10 @@ jobs:
         cache: maven
     - name: Build and test with Maven
       env:
-        sql_url: ${{secrets.sql_url}}
-        sql_username: ${{secrets.sql_username}}
-        sql_pass: ${{secrets.sql_pass}}
+        env:
+        DB_URL: jdbc:sqlserver://localhost:1433;databaseName=master;encrypt=true;trustServerCertificate=true;
+        DB_USERNAME: sa
+        DB_PASSWORD: YourSecurePassword123!
       run: mvn -B clean package
 
     # Optional: Uploads the full dependency graph to GitHub to improve the quality of Dependabot alerts this repository can receive
