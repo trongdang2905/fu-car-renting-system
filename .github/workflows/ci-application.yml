@@ -44,9 +44,9 @@ jobs:
         cache: maven
     - name: Build and test with Maven
       env:
-        DB_URL: jdbc:sqlserver://localhost:1433;databaseName=master;encrypt=true;trustServerCertificate=true;
-        DB_USERNAME: sa
-        DB_PASSWORD: YourSecurePassword123!
+          sql_url: ${{ secrets.SQL_URL }}
+          sql_username: ${{ secrets.SQL_USERNAME }}
+          sql_pass: ${{ secrets.SQL_PASS }}
       run: mvn -B clean package
 
     # Optional: Uploads the full dependency graph to GitHub to improve the quality of Dependabot alerts this repository can receive
