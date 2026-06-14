@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập – FUCarRentingSystem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #0D1B2A;
+      --navy2:  #142233;
+      --navy3:  #1C2E45;
+      --amber:  #F4A535;
+      --amber2: #E8941F;
+      --blue:   #1A73E8;
+      --white:  #FFFFFF;
+      --muted:  #8A9BB0;
+      --light:  #C8D6E5;
+      --error:  #FF4D4D;
+      --success:#22c55e;
+      --border: rgba(255,255,255,0.1);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      overflow: hidden;
+    }
+
+    /* ── LAYOUT ───────────────────────────── */
+    .wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: 100vh;
+    }
+
+    /* ── LEFT PANEL ───────────────────────── */
+    .left {
+      position: relative;
+      background: linear-gradient(160deg, #0a1520 0%, #0D1B2A 50%, #0e1f35 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 44px 52px;
+      overflow: hidden;
+    }
+
+    /* Road & scene */
+    .scene {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Ambient glow */
+    .glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+    .glow-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(244,165,53,.10) 0%, transparent 70%);
+      top: -100px; left: -80px;
+    }
+    .glow-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(26,115,232,.08) 0%, transparent 70%);
+      bottom: -60px; right: -60px;
+    }
+
+    /* Road */
+    .road {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 120px;
+    }
+    .road svg { width: 100%; height: 100%; }
+
+    /* Car silhouette */
+    .car-scene {
+      position: absolute;
+      bottom: 72px;
+      left: -280px;
+      animation: drive 3.2s cubic-bezier(.4,0,.2,1) forwards;
+      animation-delay: .6s;
+    }
+    @keyframes drive {
+      0%   { left: -280px; opacity: 0; }
+      15%  { opacity: 1; }
+      100% { left: calc(100% + 40px); opacity: .9; }
+    }
+
+    /* Headlight beam */
+    .headlight {
+      position: absolute;
+      bottom: 78px;
+      left: -280px;
+      width: 220px; height: 40px;
+      background: linear-gradient(90deg, rgba(244,165,53,.0) 0%, rgba(244,220,120,.18) 100%);
+      clip-path: polygon(0 50%, 100% 0%, 100% 100%);
+      animation: drive 3.2s cubic-bezier(.4,0,.2,1) forwards;
+      animation-delay: .6s;
+      pointer-events: none;
+    }
+
+    /* Stars */
+    .stars {
+      position: absolute;
+      inset: 0;
+    }
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: .15; transform: scale(1); }
+      50%      { opacity: .7;  transform: scale(1.3); }
+    }
+
+    /* Left content */
+    .left-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative; z-index: 2;
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: var(--amber);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 20px; color: var(--navy);
+      font-family: 'Playfair Display', serif;
+    }
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 700; color: var(--white);
+    }
+    .logo-text em { color: var(--amber); font-style: normal; }
+
+    .left-body {
+      position: relative; z-index: 2;
+      padding-bottom: 140px;
+    }
+    .left-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--amber); margin-bottom: 20px;
+    }
+    .left-eyebrow::before {
+      content: '';
+      width: 24px; height: 1.5px;
+      background: var(--amber);
+    }
+    .left-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 3.5vw, 50px);
+      font-weight: 900; line-height: 1.12;
+      margin-bottom: 20px;
+    }
+    .left-headline .italic { font-style: italic; color: var(--amber); }
+    .left-sub {
+      font-size: 15px; color: var(--muted);
+      line-height: 1.75; max-width: 340px;
+      margin-bottom: 36px;
+    }
+
+    .features {
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .feat {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 14px; color: var(--light);
+    }
+    .feat-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--amber); flex-shrink: 0;
+    }
+
+    .left-footer {
+      font-size: 12px; color: var(--muted);
+      position: relative; z-index: 2;
+    }
+
+    /* ── RIGHT PANEL ──────────────────────── */
+    .right {
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 48px 56px;
+      overflow-y: auto;
+    }
+
+    .form-box {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .form-header {
+      margin-bottom: 36px;
+    }
+    .form-eyebrow {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--amber); margin-bottom: 10px;
+    }
+    .form-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px; font-weight: 900;
+      color: var(--navy); line-height: 1.15;
+    }
+    .form-sub {
+      font-size: 14px; color: #6B7A8D;
+      margin-top: 8px; line-height: 1.6;
+    }
+
+    /* ── ERROR / SUCCESS BANNERS ─────────── */
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      margin-bottom: 24px;
+      line-height: 1.5;
+      animation: slideDown .3s ease;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .alert-error {
+      background: #fff1f1;
+      border: 1.5px solid #fca5a5;
+      color: #b91c1c;
+    }
+    .alert-success {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      color: #15803d;
+    }
+    .alert-icon {
+      font-size: 16px; flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .alert-text strong { display: block; margin-bottom: 2px; }
+
+    /* Shake animation for error */
+    .shake {
+      animation: shake .4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes shake {
+      10%,90%  { transform: translateX(-2px); }
+      20%,80%  { transform: translateX(4px);  }
+      30%,50%,70% { transform: translateX(-4px); }
+      40%,60%  { transform: translateX(4px);  }
+    }
+
+    /* ── FORM FIELDS ──────────────────────── */
+    .field { margin-bottom: 20px; }
+
+    .field-label {
+      display: block;
+      font-size: 13px; font-weight: 600;
+      color: #374151; margin-bottom: 7px;
+      letter-spacing: .2px;
+    }
+    .field-label .required { color: var(--error); margin-left: 2px; }
+
+    .field-wrap {
+      position: relative;
+    }
+    .field-icon {
+      position: absolute;
+      left: 14px; top: 50%; transform: translateY(-50%);
+      color: #9CA3AF; pointer-events: none;
+      display: flex; align-items: center;
+    }
+    .field-icon svg { width: 17px; height: 17px; }
+
+    .field-input {
+      width: 100%;
+      padding: 12px 44px 12px 42px;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 10px;
+      font-size: 14px; font-family: 'Inter', sans-serif;
+      color: var(--navy);
+      background: #F9FAFB;
+      outline: none;
+      transition: border-color .2s, background .2s, box-shadow .2s;
+    }
+    .field-input::placeholder { color: #9CA3AF; }
+    .field-input:focus {
+      border-color: var(--amber);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(244,165,53,.14);
+    }
+    .field-input.error-input {
+      border-color: var(--error);
+      background: #fff8f8;
+    }
+    .field-input.error-input:focus {
+      box-shadow: 0 0 0 3px rgba(255,77,77,.12);
+    }
+
+    /* Toggle password */
+    .toggle-pw {
+      position: absolute;
+      right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; border: none;
+      color: #9CA3AF; cursor: pointer;
+      display: flex; align-items: center;
+      padding: 4px; border-radius: 4px;
+      transition: color .2s;
+    }
+    .toggle-pw:hover { color: var(--navy); }
+    .toggle-pw svg { width: 17px; height: 17px; }
+
+    /* Inline field error */
+    .field-error {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 12px; color: var(--error);
+      margin-top: 6px; font-weight: 500;
+      animation: slideDown .2s ease;
+    }
+    .field-error svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+    /* ── OPTIONS ROW ──────────────────────── */
+    .options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .remember {
+      display: flex; align-items: center; gap: 8px;
+      cursor: pointer; font-size: 13px; color: #4B5563;
+      user-select: none;
+    }
+    .remember input[type="checkbox"] {
+      width: 15px; height: 15px;
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+    .forgot {
+      font-size: 13px; font-weight: 600;
+      color: var(--amber); text-decoration: none;
+      transition: color .2s;
+    }
+    .forgot:hover { color: var(--amber2); text-decoration: underline; }
+
+    /* ── SUBMIT ───────────────────────────── */
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: var(--navy);
+      color: var(--white);
+      border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      position: relative; overflow: hidden;
+    }
+    .btn-login::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(244,165,53,.15) 0%, transparent 60%);
+      opacity: 0; transition: opacity .25s;
+    }
+    .btn-login:hover {
+      background: var(--navy2);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(13,27,42,.25);
+    }
+    .btn-login:hover::after { opacity: 1; }
+    .btn-login:active { transform: translateY(0); }
+    .btn-login:disabled {
+      opacity: .65; cursor: not-allowed; transform: none;
+    }
+    .btn-login .spinner {
+      display: none;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-login.loading .spinner { display: block; }
+    .btn-login.loading .btn-text  { display: none; }
+
+    /* ── DIVIDER ──────────────────────────── */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 24px 0;
+      font-size: 12px; color: #9CA3AF; font-weight: 500;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px; background: #E5E7EB;
+    }
+
+    /* ── REGISTER LINK ────────────────────── */
+    .register-row {
+      text-align: center;
+      font-size: 14px; color: #6B7A8D;
+    }
+    .register-row a {
+      color: var(--navy); font-weight: 700;
+      text-decoration: none; transition: color .2s;
+    }
+    .register-row a:hover { color: var(--amber); }
+
+    /* ── ROLE HINT ────────────────────────── */
+    .role-hint {
+      display: flex; gap: 10px;
+      margin-bottom: 28px;
+    }
+    .role-chip {
+      flex: 1; padding: 10px 12px;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 9px; cursor: pointer;
+      text-align: center; transition: all .2s;
+      background: #F9FAFB;
+    }
+    .role-chip:hover {
+      border-color: var(--amber);
+      background: #fffbf2;
+    }
+    .role-chip.active {
+      border-color: var(--amber);
+      background: #fffbf2;
+      box-shadow: 0 0 0 3px rgba(244,165,53,.12);
+    }
+    .role-chip-label {
+      font-size: 12px; color: #9CA3AF;
+      font-weight: 600; text-transform: uppercase;
+      letter-spacing: 1px; margin-bottom: 3px;
+    }
+    .role-chip-name {
+      font-size: 13px; font-weight: 700; color: var(--navy);
+    }
+
+    /* ── RESPONSIVE ───────────────────────── */
+    @media (max-width: 820px) {
+      html, body { overflow: auto; }
+      .wrapper { grid-template-columns: 1fr; height: auto; }
+      .left { display: none; }
+      .right {
+        min-height: 100vh;
+        padding: 40px 24px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- ══════════════ LEFT PANEL ══════════════ -->
+  <div class="left">
+    <div class="scene">
+      <div class="glow glow-1"></div>
+      <div class="glow glow-2"></div>
+      <div class="stars" id="stars"></div>
+
+      <!-- Road -->
+      <div class="road">
+        <svg viewBox="0 0 800 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="120" fill="#0a1520"/>
+          <!-- Road surface -->
+          <rect y="20" width="800" height="80" fill="#111e30" rx="0"/>
+          <!-- Dashed center line -->
+          <rect x="0"   y="57" width="80"  height="6" rx="3" fill="rgba(244,165,53,.35)"/>
+          <rect x="130" y="57" width="80"  height="6" rx="3" fill="rgba(244,165,53,.35)"/>
+          <rect x="260" y="57" width="80"  height="6" rx="3" fill="rgba(244,165,53,.35)"/>
+          <rect x="390" y="57" width="80"  height="6" rx="3" fill="rgba(244,165,53,.35)"/>
+          <rect x="520" y="57" width="80"  height="6" rx="3" fill="rgba(244,165,53,.35)"/>
+          <rect x="650" y="57" width="80"  height="6" rx="3" fill="rgba(244,165,53,.35)"/>
+          <rect x="780" y="57" width="80"  height="6" rx="3" fill="rgba(244,165,53,.35)"/>
+          <!-- Road edge lines -->
+          <rect y="22"  width="800" height="3" fill="rgba(255,255,255,.08)"/>
+          <rect y="95"  width="800" height="3" fill="rgba(255,255,255,.08)"/>
+        </svg>
+      </div>
+
+      <!-- Headlight beam -->
+      <div class="headlight"></div>
+
+      <!-- Car SVG -->
+      <div class="car-scene">
+        <svg width="220" height="70" viewBox="0 0 300 90" xmlns="http://www.w3.org/2000/svg">
+          <!-- Car body -->
+          <path d="M20 58 Q28 30 85 22 L110 10 Q160 0 200 5 L255 10 Q278 18 282 45 L285 58 Q286 63 280 64 L20 64 Q14 64 20 58Z"
+                fill="#1C2E45"/>
+          <!-- Windows -->
+          <path d="M110 22 L128 10 Q158 2 185 6 L195 22Z" fill="rgba(150,210,255,.25)"/>
+          <path d="M195 22 L210 8 Q238 10 252 30 L258 22Z" fill="rgba(150,210,255,.18)"/>
+          <!-- Window frame -->
+          <path d="M108 22 L127 9 Q158 1 186 5 L197 22 L108 22Z"
+                fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.2"/>
+          <!-- Wheels -->
+          <circle cx="72"  cy="67" r="20" fill="#0a1520"/>
+          <circle cx="72"  cy="67" r="13" fill="#1C2E45"/>
+          <circle cx="72"  cy="67" r="6"  fill="#F4A535"/>
+          <circle cx="228" cy="67" r="20" fill="#0a1520"/>
+          <circle cx="228" cy="67" r="13" fill="#1C2E45"/>
+          <circle cx="228" cy="67" r="6"  fill="#F4A535"/>
+          <!-- Headlights -->
+          <ellipse cx="282" cy="40" rx="5" ry="8" fill="rgba(244,220,100,.8)"/>
+          <ellipse cx="282" cy="52" rx="4" ry="5" fill="rgba(255,80,80,.6)"/>
+          <!-- Taillights -->
+          <ellipse cx="20" cy="42" rx="4" ry="6" fill="rgba(255,60,60,.5)"/>
+          <!-- Roof detail -->
+          <path d="M108 22 L285 22" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+          <!-- Door line -->
+          <path d="M175 22 L178 63" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Logo -->
+    <a href="/" class="left-logo">
+      <div class="logo-icon">F</div>
+      <span class="logo-text">FU<em>Car</em>Renting</span>
+    </a>
+
+    <!-- Body content -->
+    <div class="left-body">
+      <div class="left-eyebrow">Chào mừng trở lại</div>
+      <h1 class="left-headline">
+        Hành trình<br>
+        tiếp theo của bạn<br>
+        <span class="italic">bắt đầu tại đây</span>
+      </h1>
+      <p class="left-sub">
+        Đăng nhập để đặt xe, xem lịch sử giao dịch
+        và quản lý hồ sơ cá nhân của bạn một cách dễ dàng.
+      </p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div>Hơn 1.200 xe sẵn sàng phục vụ</div>
+        <div class="feat"><div class="feat-dot"></div>Đặt xe trong 60 giây, nhận xe ngay</div>
+        <div class="feat"><div class="feat-dot"></div>Hỗ trợ khách hàng 24/7</div>
+      </div>
+    </div>
+
+    <div class="left-footer">
+      © 2025 FUCarRentingSystem · FPT University
+    </div>
+  </div>
+
+  <!-- ══════════════ RIGHT PANEL ══════════════ -->
+  <div class="right">
+    <div class="form-box">
+
+      <!-- Header -->
+      <div class="form-header">
+        <div class="form-eyebrow">Tài khoản của bạn</div>
+        <h2 class="form-title">Đăng nhập</h2>
+        <p class="form-sub">Nhập email và mật khẩu để tiếp tục</p>
+      </div>
+
+      <!-- ── SERVER ERROR (Thymeleaf) ── -->
+      <div th:if="${session.errorMessage}"
+           class="alert alert-error shake"
+           id="serverError">
+        <span class="alert-icon">⚠️</span>
+        <div class="alert-text">
+          <strong>Đăng nhập thất bại</strong>
+          <span th:text="${session.errorMessage}">Email hoặc mật khẩu không chính xác.</span>
+        </div>
+      </div>
+
+<!--      &lt;!&ndash; ── SUCCESS MESSAGE (ví dụ: sau đăng ký, sau logout) ── &ndash;&gt;-->
+<!--      <div th:if="${successMessage}"-->
+<!--           class="alert alert-success"-->
+<!--           id="successMsg">-->
+<!--        <span class="alert-icon">✅</span>-->
+<!--        <div class="alert-text">-->
+<!--          <span th:text="${successMessage}">Đăng ký thành công! Vui lòng đăng nhập.</span>-->
+<!--        </div>-->
+<!--      </div>-->
+
+<!--      &lt;!&ndash; ── SPRING SECURITY error param ── &ndash;&gt;-->
+<!--      &lt;!&ndash;-->
+<!--           Nếu dùng Spring Security form login, thêm đoạn này:-->
+<!--      &ndash;&gt;-->
+<!--      <div th:if="${param.error}"-->
+<!--           class="alert alert-error shake">-->
+<!--        <span class="alert-icon">⚠️</span>-->
+<!--        <div class="alert-text">-->
+<!--          <strong>Đăng nhập thất bại</strong>-->
+<!--          <span>Email hoặc mật khẩu không chính xác. Vui lòng thử lại.</span>-->
+<!--        </div>-->
+<!--      </div>-->
+
+<!--      <div th:if="${param.logout}"-->
+<!--           class="alert alert-success">-->
+<!--        <span class="alert-icon">✅</span>-->
+<!--        <div class="alert-text">-->
+<!--          <span>Bạn đã đăng xuất thành công.</span>-->
+<!--        </div>-->
+<!--      </div>-->
+
+      <!-- ── FORM ── -->
+      <form id="loginForm"
+            th:action="@{/login}"
+            method="post"
+            novalidate>
+
+        <!-- CSRF token (Spring Security) -->
+<!--        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />-->
+
+        <!-- Email -->
+        <div class="field">
+          <label class="field-label" for="email">
+            Email <span class="required">*</span>
+          </label>
+          <div class="field-wrap">
+            <span class="field-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="2" y="4" width="20" height="16" rx="3"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+            </span>
+            <input type="email"
+                   id="email"
+                   name="username"
+                   class="field-input"
+                   th:value="${email}"
+                   placeholder="example@gmail.com"
+                   autocomplete="email"
+                   autofocus />
+          </div>
+          <div class="field-error" id="emailError" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
+            </svg>
+            <span id="emailErrorMsg">Vui lòng nhập email hợp lệ.</span>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label class="field-label" for="password">
+            Mật khẩu <span class="required">*</span>
+          </label>
+          <div class="field-wrap">
+            <span class="field-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+            <input type="password"
+                   id="password"
+                   name="password"
+                   class="field-input"
+                   placeholder="Nhập mật khẩu"
+                   autocomplete="current-password" />
+            <button type="button" class="toggle-pw" id="togglePw" aria-label="Hiện/ẩn mật khẩu">
+              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="field-error" id="passwordError" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
+            </svg>
+            <span>Vui lòng nhập mật khẩu.</span>
+          </div>
+        </div>
+
+        <!-- Options -->
+        <div class="options-row">
+          <label class="remember">
+            <input type="checkbox" name="remember-me" />
+            Ghi nhớ đăng nhập
+          </label>
+          <a href="/forgot-password" class="forgot">Quên mật khẩu?</a>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-login" id="loginBtn">
+          <div class="spinner"></div>
+          <span class="btn-text">
+            Đăng nhập
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2.5" style="vertical-align:-2px; margin-left:4px;">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </span>
+        </button>
+      </form>
+
+      <div class="divider">hoặc</div>
+
+      <div class="register-row">
+        Chưa có tài khoản?
+        <a href="/register">Đăng ký ngay</a>
+      </div>
+
+    </div><!-- /form-box -->
+  </div><!-- /right -->
+
+</div><!-- /wrapper -->
+
+<script>
+  // ── Stars ─────────────────────────────────────
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 55; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 2 + 1;
+    s.style.cssText = `
+      width:${sz}px; height:${sz}px;
+      top:${Math.random() * 70}%;
+      left:${Math.random() * 100}%;
+      animation-duration:${2 + Math.random() * 4}s;
+      animation-delay:${Math.random() * 4}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // ── Toggle password ────────────────────────────
+  const pwInput  = document.getElementById('password');
+  const togglePw = document.getElementById('togglePw');
+  const eyeIcon  = document.getElementById('eyeIcon');
+
+  const eyeOpen   = `<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>`;
+  const eyeClosed = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+
+  togglePw.addEventListener('click', () => {
+    const isHidden = pwInput.type === 'password';
+    pwInput.type = isHidden ? 'text' : 'password';
+    eyeIcon.innerHTML = isHidden ? eyeClosed : eyeOpen;
+    togglePw.setAttribute('aria-label', isHidden ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+  });
+
+  // ── Client-side validation ─────────────────────
+  const emailInput    = document.getElementById('email');
+  const emailError    = document.getElementById('emailError');
+  const emailErrorMsg = document.getElementById('emailErrorMsg');
+  const passwordError = document.getElementById('passwordError');
+  const loginBtn      = document.getElementById('loginBtn');
+  const loginForm     = document.getElementById('loginForm');
+
+  function validateEmail(val) {
+    if (!val) { emailErrorMsg.textContent = 'Vui lòng nhập email.'; return false; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+      emailErrorMsg.textContent = 'Email không đúng định dạng (vd: abc@gmail.com).'; return false;
+    }
+    return true;
+  }
+
+  function validatePassword(val) {
+    return val.length > 0;
+  }
+
+  function setFieldState(input, errorEl, valid) {
+    input.classList.toggle('error-input', !valid);
+    errorEl.style.display = valid ? 'none' : 'flex';
+  }
+
+  emailInput.addEventListener('blur', () => {
+    setFieldState(emailInput, emailError, validateEmail(emailInput.value.trim()));
+  });
+  emailInput.addEventListener('input', () => {
+    if (emailInput.classList.contains('error-input'))
+      setFieldState(emailInput, emailError, validateEmail(emailInput.value.trim()));
+  });
+
+  pwInput.addEventListener('blur', () => {
+    setFieldState(pwInput, passwordError, validatePassword(pwInput.value));
+  });
+  pwInput.addEventListener('input', () => {
+    if (pwInput.classList.contains('error-input'))
+      setFieldState(pwInput, passwordError, validatePassword(pwInput.value));
+  });
+
+  loginForm.addEventListener('submit', (e) => {
+    const emailOk = validateEmail(emailInput.value.trim());
+    const pwOk    = validatePassword(pwInput.value);
+    setFieldState(emailInput, emailError, emailOk);
+    setFieldState(pwInput,    passwordError, pwOk);
+
+    if (!emailOk || !pwOk) {
+      e.preventDefault();
+      return;
+    }
+
+    // Loading state
+    loginBtn.classList.add('loading');
+    loginBtn.disabled = true;
+  });
+
+  // ── Auto-dismiss success banner ────────────────
+  const successMsg = document.getElementById('successMsg');
+  if (successMsg) {
+    setTimeout(() => {
+      successMsg.style.transition = 'opacity .5s';
+      successMsg.style.opacity = '0';
+      setTimeout(() => successMsg.remove(), 500);
+    }, 4000);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org/">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>FUCarRenting – Thuê xe sang trọng, trải nghiệm đỉnh cao</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet"/>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --navy: #0D1B2A;
+            --navy2: #142233;
+            --navy3: #1C2E45;
+            --amber: #F4A535;
+            --amber2: #E8941F;
+            --blue: #1A73E8;
+            --white: #FFFFFF;
+            --off: #F7F8FA;
+            --muted: #8A9BB0;
+            --light: #C8D6E5;
+            --radius: 14px;
+            --shadow: 0 20px 60px rgba(0, 0, 0, .22);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--navy);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* ─── NAVBAR ───────────────────────────────────────────── */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 60px;
+            transition: background .35s, backdrop-filter .35s, box-shadow .35s;
+        }
+
+        nav.scrolled {
+            background: rgba(13, 27, 42, .88);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 2px 24px rgba(0, 0, 0, .35);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .nav-logo-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--amber);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 18px;
+            color: var(--navy);
+        }
+
+        .nav-logo span {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: .3px;
+        }
+
+        .nav-logo span em {
+            color: var(--amber);
+            font-style: normal;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--light);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: .4px;
+            transition: color .2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--white);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1.5px solid rgba(255, 255, 255, .3);
+            color: var(--white);
+            padding: 9px 22px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: border-color .2s, background .2s;
+            text-decoration: none;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--white);
+            background: rgba(255, 255, 255, .06);
+        }
+
+        .btn-amber {
+            background: var(--amber);
+            border: none;
+            color: var(--navy);
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .2s, transform .15s;
+            text-decoration: none;
+        }
+
+        .btn-amber:hover {
+            background: var(--amber2);
+            transform: translateY(-1px);
+        }
+
+        /* ─── HERO ─────────────────────────────────────────────── */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 60% 50%, rgba(26, 115, 232, .13) 0%, transparent 70%),
+            radial-gradient(ellipse 60% 80% at 30% 70%, rgba(244, 165, 53, .08) 0%, transparent 60%),
+            linear-gradient(160deg, #0D1B2A 0%, #0a1520 50%, #111e30 100%);
+        }
+
+        /* Animated road lines */
+        .road-lines {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 180px;
+            overflow: hidden;
+            opacity: .18;
+        }
+
+        .road-lines svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Big car silhouette */
+        .hero-car {
+            position: absolute;
+            right: -40px;
+            bottom: 0;
+            width: 58vw;
+            max-width: 900px;
+            min-width: 380px;
+            opacity: .12;
+            pointer-events: none;
+        }
+
+        /* Floating particles */
+        .particles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--amber);
+            opacity: 0;
+            animation: drift linear infinite;
+        }
+
+        /* ── USER MENU ─────────────────────────────── */
+        .user-menu {
+            position: relative;
+        }
+
+        .user-trigger {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 7px 14px 7px 8px;
+            cursor: pointer;
+            color: var(--white);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background .2s, border-color .2s;
+        }
+
+        .user-trigger:hover {
+            background: rgba(255, 255, 255, 0.10);
+            border-color: rgba(244, 165, 53, 0.4);
+        }
+
+        .user-menu.open .user-trigger {
+            border-color: var(--amber);
+            background: rgba(244, 165, 53, 0.08);
+        }
+
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: var(--amber);
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .user-name {
+            max-width: 140px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .chevron {
+            opacity: 0.6;
+            transition: transform .25s;
+            flex-shrink: 0;
+        }
+
+        .user-menu.open .chevron {
+            transform: rotate(180deg);
+        }
+
+        /* ── DROPDOWN ──────────────────────────────── */
+        .dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 240px;
+            background: var(--navy2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            padding: 8px;
+            z-index: 200;
+            /* hidden by default */
+            opacity: 0;
+            transform: translateY(8px) scale(0.97);
+            pointer-events: none;
+            transition: opacity .2s ease, transform .2s ease;
+            transform-origin: top right;
+        }
+
+        .user-menu.open .dropdown {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Dropdown header */
+        .dropdown-header {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 10px 12px;
+        }
+
+        .dh-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--amber);
+            color: var(--navy);
+            font-size: 16px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .dh-info strong {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--white);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 160px;
+        }
+
+        .dh-info span {
+            display: block;
+            font-size: 11.5px;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 160px;
+            margin-top: 2px;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.07);
+            margin: 4px 0;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--light);
+            text-decoration: none;
+            transition: background .15s, color .15s;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--white);
+        }
+
+        .dropdown-item svg {
+            opacity: 0.65;
+            flex-shrink: 0;
+            transition: opacity .15s;
+        }
+
+        .dropdown-item:hover svg {
+            opacity: 1;
+        }
+
+        .dropdown-item--danger {
+            color: #f87171;
+        }
+
+        .dropdown-item--danger:hover {
+            background: rgba(248, 113, 113, 0.10);
+            color: #ff6b6b;
+        }
+
+        .dropdown-item--danger svg {
+            opacity: 0.8;
+        }
+
+        @keyframes drift {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: .6;
+            }
+            90% {
+                opacity: .3;
+            }
+            100% {
+                transform: translateY(-110vh) scale(.4);
+                opacity: 0;
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 0 20px;
+            max-width: 860px;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(244, 165, 53, .12);
+            border: 1px solid rgba(244, 165, 53, .3);
+            color: var(--amber);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            padding: 7px 18px;
+            border-radius: 100px;
+            margin-bottom: 28px;
+        }
+
+        .hero-eyebrow::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--amber);
+            animation: pulse 1.8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: .4;
+                transform: scale(.6);
+            }
+        }
+
+        .hero-headline {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(38px, 6vw, 80px);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -1px;
+            margin-bottom: 22px;
+        }
+
+        .hero-headline .accent {
+            color: var(--amber);
+            font-style: italic;
+        }
+
+        .hero-sub {
+            font-size: clamp(15px, 1.6vw, 18px);
+            color: var(--light);
+            font-weight: 400;
+            line-height: 1.7;
+            max-width: 560px;
+            margin: 0 auto 48px;
+        }
+
+        /* ─── SEARCH BOX ────────────────────────────────────────── */
+        .search-box {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 28px 32px 32px;
+            margin: 0 auto;
+            max-width: 780px;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, .4);
+        }
+
+        .search-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+        }
+
+        .search-tab {
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            transition: all .2s;
+        }
+
+        .search-tab.active {
+            background: var(--amber);
+            color: var(--navy);
+        }
+
+        .search-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--muted);
+        }
+
+        .field-input {
+            background: rgba(255, 255, 255, .07);
+            border: 1.5px solid rgba(255, 255, 255, .1);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: var(--white);
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color .2s;
+            width: 100%;
+        }
+
+        .field-input::placeholder {
+            color: var(--muted);
+        }
+
+        .field-input:focus {
+            border-color: var(--amber);
+        }
+
+        .field-input option {
+            background: var(--navy2);
+        }
+
+        .btn-search {
+            background: var(--amber);
+            border: none;
+            color: var(--navy);
+            padding: 12px 28px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background .2s, transform .15s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-search:hover {
+            background: var(--amber2);
+            transform: translateY(-2px);
+        }
+
+        .btn-search svg {
+            flex-shrink: 0;
+        }
+
+        /* ─── STATS BAR ─────────────────────────────────────────── */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            padding: 0 60px;
+            margin-top: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 32px 48px;
+            border-right: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+        .stat-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--amber);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* ─── SECTION BASE ──────────────────────────────────────── */
+        section {
+            padding: 100px 60px;
+        }
+
+        .section-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            color: var(--amber);
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(28px, 3.5vw, 44px);
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--white);
+            margin-bottom: 16px;
+        }
+
+        .section-sub {
+            font-size: 16px;
+            color: var(--muted);
+            line-height: 1.7;
+            max-width: 520px;
+        }
+
+        .section-header {
+            margin-bottom: 60px;
+        }
+
+        /* ─── FEATURED CARS ─────────────────────────────────────── */
+        .cars-section {
+            background: var(--navy);
+        }
+
+        .cars-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 48px;
+        }
+
+        .view-all {
+            color: var(--amber);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: gap .2s;
+        }
+
+        .view-all:hover {
+            gap: 10px;
+        }
+
+        .cars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .car-card {
+            background: var(--navy2);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: transform .25s, box-shadow .25s, border-color .25s;
+            cursor: pointer;
+        }
+
+        .car-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 28px 64px rgba(0, 0, 0, .4);
+            border-color: rgba(244, 165, 53, .3);
+        }
+
+        .car-img {
+            height: 190px;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--navy3) 0%, #0a1825 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .car-real-img {
+            position: absolute;
+            inset: 0; /* top/right/bottom/left = 0 */
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* cắt ảnh giữ tỉ lệ, không bị méo */
+            object-position: center;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .car-card:hover .car-real-img {
+            transform: scale(1.06);
+        }
+
+        .car-img svg {
+            opacity: .55;
+        }
+
+        .car-badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: var(--amber);
+            color: var(--navy);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+        }
+
+        .car-badge.new {
+            background: #22c55e;
+            color: #fff;
+        }
+
+        .car-badge.hot {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .car-body {
+            padding: 22px 24px 24px;
+        }
+
+        .car-brand {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .car-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--white);
+            margin: 4px 0 14px;
+        }
+
+        .car-specs {
+            display: flex;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .spec {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .spec svg {
+            opacity: .7;
+            flex-shrink: 0;
+        }
+
+        .car-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, .07);
+        }
+
+        .car-price em {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--amber);
+            font-style: normal;
+        }
+
+        .car-price span {
+            font-size: 12px;
+            color: var(--muted);
+            display: block;
+            margin-top: 1px;
+        }
+
+        .btn-rent {
+            background: rgba(244, 165, 53, .12);
+            border: 1.5px solid rgba(244, 165, 53, .4);
+            color: var(--amber);
+            padding: 9px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .btn-rent:hover {
+            background: var(--amber);
+            color: var(--navy);
+        }
+
+        /* ─── HOW IT WORKS ──────────────────────────────────────── */
+        .how-section {
+            background: var(--navy2);
+            border-top: 1px solid rgba(255, 255, 255, .05);
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0;
+            margin-top: 16px;
+            position: relative;
+        }
+
+        .steps-grid::before {
+            content: '';
+            position: absolute;
+            top: 46px;
+            left: calc(12.5% + 24px);
+            right: calc(12.5% + 24px);
+            height: 1px;
+            background: linear-gradient(90deg, var(--amber) 0%, rgba(244, 165, 53, .15) 100%);
+        }
+
+        .step {
+            padding: 0 32px;
+            text-align: center;
+            position: relative;
+        }
+
+        .step-icon {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            background: rgba(244, 165, 53, .08);
+            border: 2px solid rgba(244, 165, 53, .2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 32px;
+            transition: background .25s, border-color .25s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step:hover .step-icon {
+            background: rgba(244, 165, 53, .18);
+            border-color: rgba(244, 165, 53, .5);
+        }
+
+        .step-num {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--amber);
+            color: var(--navy);
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 10px;
+        }
+
+        .step-desc {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        /* ─── PRODUCERS ─────────────────────────────────────────── */
+        .producers-section {
+            background: var(--navy);
+        }
+
+        .producers-scroll {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            scrollbar-width: none;
+        }
+
+        .producers-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .producer-chip {
+            flex-shrink: 0;
+            background: var(--navy2);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 12px;
+            padding: 18px 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all .2s;
+            text-decoration: none;
+            color: var(--white);
+        }
+
+        .producer-chip:hover {
+            border-color: var(--amber);
+            background: rgba(244, 165, 53, .06);
+        }
+
+        .producer-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+            color: var(--amber);
+        }
+
+        .producer-info strong {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .producer-info span {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* ─── REVIEWS ───────────────────────────────────────────── */
+        .reviews-section {
+            background: var(--navy2);
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .review-card {
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: var(--radius);
+            padding: 28px 28px 32px;
+            transition: border-color .2s;
+        }
+
+        .review-card:hover {
+            border-color: rgba(244, 165, 53, .2);
+        }
+
+        .review-stars {
+            color: var(--amber);
+            font-size: 16px;
+            margin-bottom: 14px;
+            letter-spacing: 2px;
+        }
+
+        .review-text {
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--light);
+            margin-bottom: 24px;
+            font-style: italic;
+        }
+
+        .review-text::before {
+            content: '\201C';
+        }
+
+        .review-text::after {
+            content: '\201D';
+        }
+
+        .reviewer {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .reviewer-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--navy);
+            flex-shrink: 0;
+        }
+
+        .reviewer-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .reviewer-meta {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* ─── CTA BAND ───────────────────────────────────────────── */
+        .cta-section {
+            background: linear-gradient(135deg, #0e2040 0%, #0D1B2A 60%, #1a2d4a 100%);
+            text-align: center;
+            padding: 100px 60px;
+            border-top: 1px solid rgba(244, 165, 53, .1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 700px;
+            height: 700px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(244, 165, 53, .07) 0%, transparent 70%);
+        }
+
+        .cta-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(30px, 4vw, 52px);
+            font-weight: 900;
+            line-height: 1.15;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .cta-sub {
+            font-size: 17px;
+            color: var(--muted);
+            max-width: 500px;
+            margin: 0 auto 40px;
+            line-height: 1.7;
+        }
+
+        .cta-btns {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .btn-primary {
+            background: var(--amber);
+            color: var(--navy);
+            padding: 14px 36px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all .2s;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--amber2);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid rgba(255, 255, 255, .25);
+            color: var(--white);
+            padding: 14px 36px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            text-decoration: none;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--white);
+            background: rgba(255, 255, 255, .05);
+        }
+
+        /* ─── FOOTER ─────────────────────────────────────────────── */
+        footer {
+            background: #080f18;
+            padding: 60px 60px 32px;
+            border-top: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 48px;
+            margin-bottom: 48px;
+        }
+
+        .footer-brand p {
+            font-size: 14px;
+            color: var(--muted);
+            margin: 14px 0 24px;
+            line-height: 1.7;
+            max-width: 280px;
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 10px;
+        }
+
+        .social-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, .12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .2s;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .social-btn:hover {
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+
+        .footer-col h4 {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--light);
+            margin-bottom: 18px;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col li {
+            margin-bottom: 10px;
+        }
+
+        .footer-col a {
+            font-size: 14px;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color .2s;
+        }
+
+        .footer-col a:hover {
+            color: var(--white);
+        }
+
+        .footer-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 28px;
+            border-top: 1px solid rgba(255, 255, 255, .06);
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .footer-bottom a {
+            color: var(--muted);
+            text-decoration: none;
+        }
+
+        .footer-bottom a:hover {
+            color: var(--white);
+        }
+
+        /* ─── SCROLL TO TOP ─────────────────────────────────────── */
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 99;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--amber);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(244, 165, 53, .4);
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity .3s, transform .3s;
+            color: var(--navy);
+        }
+
+        .scroll-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ─── TOAST ──────────────────────────────────────────────── */
+        .toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--navy2);
+            border: 1px solid rgba(244, 165, 53, .3);
+            color: var(--white);
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 999;
+            opacity: 0;
+            transition: all .3s;
+            white-space: nowrap;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, .4);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ─── RESPONSIVE ─────────────────────────────────────────── */
+        @media (max-width: 900px) {
+            nav {
+                padding: 16px 24px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            section {
+                padding: 72px 24px;
+            }
+
+            .search-fields {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .btn-search {
+                width: 100%;
+                justify-content: center;
+                grid-column: span 2;
+            }
+
+            .stats-bar {
+                flex-wrap: wrap;
+                gap: 0;
+                padding: 0 24px;
+            }
+
+            .stat-item {
+                padding: 20px 24px;
+                flex: 1 1 140px;
+            }
+
+            .steps-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 32px;
+            }
+
+            .steps-grid::before {
+                display: none;
+            }
+
+            .reviews-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-top {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .cars-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .search-box {
+                padding: 20px 18px;
+            }
+
+            .search-fields {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-search {
+                grid-column: span 1;
+            }
+
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cta-btns {
+                flex-direction: column;
+            }
+
+            .footer-top {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════ NAVBAR ═══ -->
+<nav id="navbar">
+    <a class="nav-logo" href="/">
+        <div class="nav-logo-icon">F</div>
+        <span>FU<em>Car</em>Renting</span>
+    </a>
+
+    <ul class="nav-links">
+        <li><a href="#cars">Xe thuê</a></li>
+        <li><a href="#how">Cách thuê</a></li>
+        <li><a href="#producers">Hãng xe</a></li>
+        <li><a href="#reviews">Đánh giá</a></li>
+        <li><a href="#">Liên hệ</a></li>
+    </ul>
+
+    <div class="nav-actions">
+
+        <!-- Chưa đăng nhập -->
+        <th:block th:if="${session.customer == null}">
+            <a href="/login" class="btn-ghost">Đăng nhập</a>
+            <a href="/register" class="btn-amber">Đăng ký</a>
+        </th:block>
+
+        <!-- Đã đăng nhập → Avatar + Dropdown -->
+        <div th:if="${session.customer != null}" class="user-menu" id="userMenu">
+
+            <button class="user-trigger" id="userTrigger" type="button">
+                <!-- Avatar chữ cái đầu -->
+                <div class="user-avatar"
+                     th:text="${#strings.substring(session.customer.customerName, 0, 1).toUpperCase()}">
+                    N
+                </div>
+                <!-- Tên customer (cắt ngắn nếu dài) -->
+                <span class="user-name"
+                      th:text="${#strings.length(session.customer.customerName) > 16
+                                 ? #strings.substring(session.customer.customerName, 0, 16) + '…'
+                                 : session.customer.customerName}">
+                    Nguyễn Văn A
+                </span>
+                <!-- Chevron -->
+                <svg class="chevron" width="14" height="14" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M6 9l6 6 6-6"/>
+                </svg>
+            </button>
+
+            <!-- Dropdown -->
+            <div class="dropdown" id="dropdown">
+                <!-- Header info -->
+                <div class="dropdown-header">
+                    <div class="dh-avatar"
+                         th:text="${#strings.substring(session.customer.customerName, 0, 1).toUpperCase()}">N
+                    </div>
+                    <div class="dh-info">
+                        <strong th:text="${session.customer.customerName}">Nguyễn Văn A</strong>
+                        <span th:text="${session.customer.email}">email@gmail.com</span>
+                    </div>
+                </div>
+
+                <div class="dropdown-divider"></div>
+
+                <a href="/profile" class="dropdown-item">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    Hồ sơ cá nhân
+                </a>
+                <a href="/my-rentals" class="dropdown-item">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2"/>
+                        <path d="M16 2v4M8 2v4M3 10h18"/>
+                    </svg>
+                    Lịch sử thuê xe
+                </a>
+                <a href="/my-reviews" class="dropdown-item">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    Đánh giá của tôi
+                </a>
+                <a href="/change-password" class="dropdown-item">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    Đổi mật khẩu
+                </a>
+
+                <div class="dropdown-divider"></div>
+
+                <a href="/logout" class="dropdown-item dropdown-item--danger">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Đăng xuất
+                </a>
+            </div>
+        </div>
+
+    </div>
+</nav>
+
+<!-- ═══════════════════════════════════ HERO ═══ -->
+<section class="hero">
+    <div class="hero-bg"></div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Car silhouette SVG -->
+    <div class="hero-car">
+        <svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg" fill="none">
+            <path d="M80 260 Q100 180 200 160 L300 100 Q360 70 500 80 L700 90 Q800 100 840 160 L870 240 Q880 260 860 270 L80 270 Q60 270 80 260Z"
+                  fill="currentColor" opacity=".9"/>
+            <circle cx="200" cy="280" r="55" fill="currentColor" opacity=".95"/>
+            <circle cx="680" cy="280" r="55" fill="currentColor" opacity=".95"/>
+            <circle cx="200" cy="280" r="30" fill="#0D1B2A"/>
+            <circle cx="680" cy="280" r="30" fill="#0D1B2A"/>
+            <path d="M300 160 L350 105 Q440 72 520 82 L560 160Z" fill="rgba(255,255,255,.15)"/>
+            <path d="M560 160 L600 88 Q680 92 730 150 L740 160Z" fill="rgba(255,255,255,.1)"/>
+        </svg>
+    </div>
+
+    <div class="hero-content">
+        <div class="hero-eyebrow">Dịch vụ thuê xe hàng đầu</div>
+        <h1 class="hero-headline">
+            Lái xe sang<br>
+            <span class="accent">trải nghiệm khác biệt</span>
+        </h1>
+        <p class="hero-sub">
+            Hàng trăm mẫu xe từ các hãng nổi tiếng thế giới.
+            Đặt xe trong 60 giây, nhận xe tại cửa bạn.
+        </p>
+
+        <!-- Search Box -->
+        <div class="search-box">
+            <div class="search-tabs">
+                <button class="search-tab active" onclick="setTab(this)">Thuê ngày</button>
+                <button class="search-tab" onclick="setTab(this)">Thuê tháng</button>
+                <button class="search-tab" onclick="setTab(this)">Có tài xế</button>
+            </div>
+            <div class="search-fields">
+                <div class="field-group">
+                    <label class="field-label">Loại xe</label>
+                    <select class="field-input">
+                        <option value="">Chọn loại xe</option>
+                        <option>Sedan</option>
+                        <option>SUV</option>
+                        <option>MPV</option>
+                        <option>Pickup</option>
+                        <option>Luxury</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label class="field-label">Ngày lấy xe</label>
+                    <input type="date" class="field-input" id="pickupDate"/>
+                </div>
+                <div class="field-group">
+                    <label class="field-label">Ngày trả xe</label>
+                    <input type="date" class="field-input" id="returnDate"/>
+                </div>
+                <button class="btn-search" onclick="handleSearch()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" stroke="currentColor"
+                              stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                    </svg>
+                    Tìm xe
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════ STATS ═══ -->
+<div class="stats-bar">
+    <div class="stat-item">
+        <div class="stat-num" data-target="1200">0</div>
+        <div class="stat-label">Xe có sẵn</div>
+    </div>
+    <div class="stat-item">
+        <div class="stat-num" data-target="48000">0</div>
+        <div class="stat-label">Khách hàng hài lòng</div>
+    </div>
+    <div class="stat-item">
+        <div class="stat-num" data-target="15">0</div>
+        <div class="stat-label">Hãng xe đối tác</div>
+    </div>
+    <div class="stat-item">
+        <div class="stat-num" data-target="99">0</div>
+        <div class="stat-label">% Đúng giờ</div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════ CARS ═══ -->
+<section class="cars-section" id="cars">
+    <div class="cars-header">
+        <div>
+            <p class="section-eyebrow">Đội xe nổi bật</p>
+            <h2 class="section-title">Xe được đặt nhiều nhất</h2>
+        </div>
+        <a href="/cars" class="view-all">
+            Xem tất cả
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+        </a>
+    </div>
+
+    <div class="cars-grid">
+
+        <!-- Card 1 -->
+
+        <div th:each="car:${cars}" class="car-card"
+             th:data-id="${car.carId}"
+             th:data-name="${car.carName}" onclick="rentCar(this.dataset.id, this.dataset.name)">
+            <div class="car-img">
+                <!-- Hiển thị ảnh thật nếu có, fallback về SVG nếu không có ảnh -->
+                <img th:if="${car.images != null and !car.images.isEmpty()}"
+                     th:src="${car.images.get(0).imageUrl}"
+                     th:alt="${car.carName}"
+                     class="car-real-img"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
+
+                <!-- SVG fallback (ẩn đi nếu có ảnh thật) -->
+                <svg th:style="${car.images != null and !car.images.isEmpty()} ? 'display:none' : 'display:flex'"
+                     width="180" height="100" viewBox="0 0 300 130" fill="white">
+                    <path d="M30 90 Q40 55 100 48 L130 32 Q180 18 210 25 L260 30 Q285 38 290 70 L295 90 Q297 95 290 96 L30 96 Q22 96 30 90Z"/>
+                    <circle cx="80" cy="100" r="18"/>
+                    <circle cx="80" cy="100" r="10" fill="#142233"/>
+                    <circle cx="220" cy="100" r="18"/>
+                    <circle cx="220" cy="100" r="10" fill="#142233"/>
+                    <path d="M130 48 L148 30 Q175 18 200 26 L210 48Z" fill="rgba(255,255,255,.2)"/>
+                </svg>
+
+                <span class="car-badge hot">Hot</span>
+            </div>
+            <div class="car-body">
+                <div class="car-brand" th:text="${car.carProducer.getProducerName()}">Toyota</div>
+                <div class="car-name" th:text="${car.getCarName()}">Camry 2.5Q</div>
+                <div class="car-specs">
+                    <div class="spec" th:text="${car.getCapacity()}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                        </svg>
+                        5 chỗ
+                    </div>
+                    <div class="spec">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2">
+                            <rect x="1" y="3" width="15" height="13"/>
+                            <path d="m16 8 5 3v5h-5V8z"/>
+                        </svg>
+                        Sedan
+                    </div>
+                    <div class="spec" th:text="${car.getCarModelYear()}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        2023
+                    </div>
+                </div>
+                <div class="car-footer">
+                    <div class="car-price" th:text="${car.formatVNDText()}">
+                        <em>850.000đ</em>
+                        <span>/ ngày</span>
+                    </div>
+                    <button class="btn-rent">Thuê ngay</button>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════ HOW IT WORKS ═══ -->
+<section class="how-section" id="how">
+    <div style="text-align:center; margin-bottom: 64px;">
+        <p class="section-eyebrow">Đơn giản – Nhanh chóng</p>
+        <h2 class="section-title">Thuê xe chỉ 4 bước</h2>
+    </div>
+    <div class="steps-grid">
+        <div class="step">
+            <div class="step-icon">
+                🔍
+                <span class="step-num">1</span>
+            </div>
+            <div class="step-title">Chọn xe</div>
+            <p class="step-desc">Duyệt qua hàng trăm mẫu xe và lọc theo nhu cầu, ngân sách của bạn</p>
+        </div>
+        <div class="step">
+            <div class="step-icon">
+                📅
+                <span class="step-num">2</span>
+            </div>
+            <div class="step-title">Đặt ngày</div>
+            <p class="step-desc">Chọn ngày lấy và ngày trả xe, hệ thống kiểm tra sẵn có ngay lập tức</p>
+        </div>
+        <div class="step">
+            <div class="step-icon">
+                ✅
+                <span class="step-num">3</span>
+            </div>
+            <div class="step-title">Xác nhận</div>
+            <p class="step-desc">Xem lại thông tin, xác nhận đặt xe và nhận mã booking qua email</p>
+        </div>
+        <div class="step">
+            <div class="step-icon">
+                🚗
+                <span class="step-num">4</span>
+            </div>
+            <div class="step-title">Lên đường</div>
+            <p class="step-desc">Nhận xe đúng hẹn, tận hưởng chuyến đi và trả xe dễ dàng</p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════ PRODUCERS ═══ -->
+<section class="producers-section" id="producers">
+    <div class="section-header">
+        <p class="section-eyebrow">Đối tác xe</p>
+        <h2 class="section-title">Hãng xe đối tác</h2>
+        <p class="section-sub">Hợp tác với những thương hiệu xe uy tín nhất thế giới</p>
+    </div>
+    <div class="producers-scroll">
+        <a href="#" class="producer-chip" th:each="producer : ${carProducers}">
+            <div class="producer-logo" th:text="${#strings.substring(producer.producerName, 0, 1)}">T</div>
+            <div class="producer-info">
+                <strong th:text="${producer.producerName}">Toyota</strong>
+                <span th:text="${producer.country + ' · ' + producer.getCars().size() + ' xe'}">Nhật Bản · 48 xe</span>
+            </div>
+        </a>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════ REVIEWS ═══ -->
+<section class="reviews-section" id="reviews">
+    <div class="section-header" style="text-align:center;">
+        <p class="section-eyebrow">Khách hàng nói gì</p>
+        <h2 class="section-title">Đánh giá thực tế</h2>
+    </div>
+    <div class="reviews-grid">
+        <div class="review-card">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">Dịch vụ tuyệt vời, xe sạch sẽ và đúng như mô tả. Thủ tục nhận xe nhanh gọn, chỉ mất
+                khoảng 10 phút. Chắc chắn sẽ quay lại!</p>
+            <div class="reviewer">
+                <div class="reviewer-avatar" style="background:#F4A535;">N</div>
+                <div>
+                    <div class="reviewer-name">Nguyễn Văn Minh</div>
+                    <div class="reviewer-meta">Toyota Camry · Tháng 12/2024</div>
+                </div>
+            </div>
+        </div>
+        <div class="review-card">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">Đặt xe Mercedes cho chuyến công tác, xe sang trọng, sạch bóng. Nhân viên hỗ trợ nhiệt
+                tình 24/7. Giá cả hợp lý so với chất lượng.</p>
+            <div class="reviewer">
+                <div class="reviewer-avatar" style="background:#1A73E8;">T</div>
+                <div>
+                    <div class="reviewer-name">Trần Thị Lan</div>
+                    <div class="reviewer-meta">Mercedes C300 · Tháng 11/2024</div>
+                </div>
+            </div>
+        </div>
+        <div class="review-card">
+            <div class="review-stars">★★★★☆</div>
+            <p class="review-text">Thuê Kia Carnival cho gia đình 7 người, xe rộng rãi và thoải mái. Hệ thống đặt xe
+                online rất dễ dùng, nhận được email xác nhận ngay tức thì.</p>
+            <div class="reviewer">
+                <div class="reviewer-avatar" style="background:#22c55e;">P</div>
+                <div>
+                    <div class="reviewer-name">Phạm Hoàng Anh</div>
+                    <div class="reviewer-meta">Kia Carnival · Tháng 10/2024</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════ CTA ═══ -->
+<section class="cta-section">
+    <p class="section-eyebrow" style="margin-bottom:16px;">Sẵn sàng chưa?</p>
+    <h2 class="cta-title">
+        Đặt xe ngay hôm nay<br>
+        <span style="color:var(--amber); font-style:italic;">ưu đãi 15% cho lần đầu</span>
+    </h2>
+    <p class="cta-sub">Đăng ký tài khoản miễn phí và nhận ngay mã giảm giá 15% cho lần thuê xe đầu tiên của bạn.</p>
+    <div class="cta-btns">
+        <a href="/register" class="btn-primary">Đăng ký miễn phí</a>
+        <a href="#cars" class="btn-outline">Xem đội xe ngay</a>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════ FOOTER ═══ -->
+<footer>
+    <div class="footer-top">
+        <div class="footer-brand">
+            <a class="nav-logo" href="#" style="margin-bottom: 0;">
+                <div class="nav-logo-icon">F</div>
+                <span>FU<em>Car</em>Renting</span>
+            </a>
+            <p>Hệ thống cho thuê xe ô tô hiện đại, uy tín hàng đầu. Chúng tôi cam kết mang đến trải nghiệm thuê xe nhanh
+                chóng, an toàn và tiết kiệm nhất.</p>
+            <div class="footer-socials">
+                <a href="#" class="social-btn">f</a>
+                <a href="#" class="social-btn">in</a>
+                <a href="#" class="social-btn">yt</a>
+                <a href="#" class="social-btn">tw</a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>Dịch vụ</h4>
+            <ul>
+                <li><a href="#">Thuê xe ngắn ngày</a></li>
+                <li><a href="#">Thuê xe dài hạn</a></li>
+                <li><a href="#">Thuê xe có tài xế</a></li>
+                <li><a href="#">Thuê xe tự lái</a></li>
+                <li><a href="#">Xe đón sân bay</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Hỗ trợ</h4>
+            <ul>
+                <li><a href="#">Câu hỏi thường gặp</a></li>
+                <li><a href="#">Chính sách thuê xe</a></li>
+                <li><a href="#">Điều khoản sử dụng</a></li>
+                <li><a href="#">Chính sách bảo mật</a></li>
+                <li><a href="#">Liên hệ</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Liên hệ</h4>
+            <ul>
+                <li><a href="#">📍 FPT University, Hà Nội</a></li>
+                <li><a href="#">📞 1900 xxxx</a></li>
+                <li><a href="#">✉️ support@fucar.vn</a></li>
+                <li><a href="#">🕐 24/7 hỗ trợ</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2025 FUCarRentingSystem. Bảo lưu mọi quyền.</span>
+        <span>Xây dựng với Spring Boot · Spring Data JPA · Thymeleaf</span>
+    </div>
+</footer>
+
+<!-- Scroll Top Button -->
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M18 15l-6-6-6 6"/>
+    </svg>
+</button>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+    // ── Navbar scroll ──
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 40);
+        document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 400);
+    });
+
+    // ── User menu dropdown ──────────────────────
+    const userMenu = document.getElementById('userMenu');
+    const userTrigger = document.getElementById('userTrigger');
+    const dropdown = document.getElementById('dropdown');
+
+    if (userTrigger) {
+        userTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            userMenu.classList.toggle('open');
+        });
+
+        // Click ngoài → đóng
+        document.addEventListener('click', (e) => {
+            if (!userMenu.contains(e.target)) {
+                userMenu.classList.remove('open');
+            }
+        });
+
+        // Phím Escape → đóng
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') userMenu.classList.remove('open');
+        });
+    }
+
+    // ── Particles ──
+    const pContainer = document.getElementById('particles');
+    for (let i = 0; i < 18; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 3 + 1.5;
+        p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random() * 100}%;
+      bottom:${Math.random() * 20}%;
+      animation-duration:${8 + Math.random() * 12}s;
+      animation-delay:${Math.random() * 8}s;
+    `;
+        pContainer.appendChild(p);
+    }
+
+    // ── Search tabs ──
+    function setTab(el) {
+        document.querySelectorAll('.search-tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+    }
+
+    // ── Date defaults ──
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const fmt = d => d.toISOString().split('T')[0];
+    document.getElementById('pickupDate').value = fmt(today);
+    document.getElementById('returnDate').value = fmt(tomorrow);
+
+    // ── Search ──
+    function handleSearch() {
+        const pickup = document.getElementById('pickupDate').value;
+        const ret = document.getElementById('returnDate').value;
+        if (pickup && ret && new Date(ret) <= new Date(pickup)) {
+            showToast('⚠️  Ngày trả xe phải sau ngày lấy xe!');
+            return;
+        }
+        showToast('🔍  Đang tìm kiếm xe phù hợp...');
+    }
+
+    // ── Rent car ──
+    function rentCar(id, name) {
+        showToast(`🚗  Đang mở trang đặt thuê ${name}...`);
+        window.location.href = "/cars/" + id;
+    }
+
+    // ── Toast ──
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(window._toast);
+        window._toast = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    // ── Stats counter ──
+    const nums = document.querySelectorAll('.stat-num[data-target]');
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (!e.isIntersecting) return;
+            const el = e.target;
+            const target = +el.dataset.target;
+            const suffix = target >= 100 ? (target > 1000 ? '+' : '%') : '+';
+            let cur = 0;
+            const step = target / 60;
+            const timer = setInterval(() => {
+                cur = Math.min(cur + step, target);
+                el.textContent = Math.floor(cur).toLocaleString('vi-VN') + suffix;
+                if (cur >= target) clearInterval(timer);
+            }, 20);
+            observer.unobserve(el);
+        });
+    }, {threshold: .3});
+    nums.forEach(n => observer.observe(n));
+
+    // ── Entrance animations ──
+    const revealObs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                e.target.style.opacity = '1';
+                e.target.style.transform = 'translateY(0)';
+                revealObs.unobserve(e.target);
+            }
+        });
+    }, {threshold: .12});
+
+    document.querySelectorAll('.car-card, .step, .review-card, .producer-chip').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(28px)';
+        el.style.transition = 'opacity .5s ease, transform .5s ease';
+        revealObs.observe(el);
+    });
+</script>
+</body>
+</html>
