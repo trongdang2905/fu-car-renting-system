@@ -23,10 +23,4 @@ public class Account {
     @Enumerated(EnumType.STRING)
     @Column(name = "role")
     private Role role;
-
-    public static void main(String[] args) {
-        BCryptPasswordEncoder bCryptPasswordEncoder = new BCryptPasswordEncoder();
-        System.out.println(bCryptPasswordEncoder.encode("Password@123"));
-    }
-
 }

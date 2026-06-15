@@ -7,6 +7,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 @Entity
 @Table(name = "customer")
@@ -24,16 +25,16 @@ public class Customer {
     @Column(name = "mobile", nullable = false)
     private String mobile;
 
-    @Column(name = "birthday",nullable = false)
+    @Column(name = "birthday", nullable = false)
     private LocalDate birthday;
 
-    @Column(name = "identity_card",nullable = false)
+    @Column(name = "identity_card", nullable = false)
     private String identityCard;
 
-    @Column(name = "license_number",nullable = false)
+    @Column(name = "license_number", nullable = false)
     private String licenseNumber;
 
-    @Column(name = "license_date",nullable = false)
+    @Column(name = "license_date", nullable = false)
     private LocalDate licenseDate;
 
     @Column(name = "email", nullable = false)
@@ -45,4 +46,26 @@ public class Customer {
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "account_id")
     private Account account;
+
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "customer")
+    private Set<CarRental> carRentals;
+
+    public int getSize(){
+        return carRentals.size();
+    }
+
+    public long getCompleted() {
+        return carRentals.stream()
+                .filter(r -> r.getStatusRental() == StatusRental.COMPLETED).count();
+    }
+
+    public long getActive() {
+        return carRentals.stream()
+                .filter(r -> r.getStatusRental() == StatusRental.ACTIVE).count();
+    }
+
+    public double getTotalMoney() {
+        return carRentals.stream()
+                .mapToDouble(r -> r.getRentPrice().doubleValue()).sum();
+    }
 }

@@ -62,6 +62,15 @@ public class Car {
     )
     private List<CarImage> images = new ArrayList<>();
 
+    public double getAverage() {
+        int sum = 0;
+        for (Review review : reviews) {
+            sum += review.getReviewStar();
+        }
+
+        return sum * (1.0) / reviews.size();
+    }
+
     public String formatVNDText() {
         Locale VIETNAM_LOCALE = new Locale("vi", "VN");
         if (rentPrice == null) return "0 VNĐ";

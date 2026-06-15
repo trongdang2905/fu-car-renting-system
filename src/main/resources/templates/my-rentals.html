@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lịch sử thuê xe – FUCarRenting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0D1B2A;
+      --navy2:   #142233;
+      --navy3:   #1C2E45;
+      --amber:   #F4A535;
+      --amber2:  #E8941F;
+      --white:   #FFFFFF;
+      --muted:   #8A9BB0;
+      --light:   #C8D6E5;
+      --border:  rgba(255,255,255,.08);
+      --s-green: #22c55e;
+      --s-red:   #ef4444;
+      --s-blue:  #3b82f6;
+      --s-amber: #f59e0b;
+      --s-gray:  #6b7280;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+    }
+
+    /* ── NAVBAR ──────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 60px;
+      background: rgba(13,27,42,.95);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo-icon {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--amber);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 18px; color: var(--navy);
+    }
+    .nav-logo span { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--white); }
+    .nav-logo span em { color: var(--amber); font-style: normal; }
+    .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+    .nav-links a { color: var(--light); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--amber); }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+
+    /* User menu */
+    .user-menu { position: relative; }
+    .user-trigger {
+      display: flex; align-items: center; gap: 9px;
+      background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.12);
+      border-radius: 10px; padding: 7px 14px 7px 8px;
+      cursor: pointer; color: var(--white); font-family: 'Inter', sans-serif;
+      font-size: 14px; font-weight: 500; transition: all .2s;
+    }
+    .user-trigger:hover { background: rgba(255,255,255,.10); border-color: rgba(244,165,53,.4); }
+    .user-menu.open .user-trigger { border-color: var(--amber); background: rgba(244,165,53,.08); }
+    .user-avatar {
+      width: 30px; height: 30px; border-radius: 8px; background: var(--amber);
+      color: var(--navy); font-size: 13px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .user-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chevron { opacity: .6; transition: transform .25s; flex-shrink: 0; }
+    .user-menu.open .chevron { transform: rotate(180deg); }
+    .dropdown {
+      position: absolute; top: calc(100% + 10px); right: 0; width: 240px;
+      background: var(--navy2); border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+      padding: 8px; z-index: 300;
+      opacity: 0; transform: translateY(8px) scale(.97); pointer-events: none;
+      transition: opacity .2s, transform .2s; transform-origin: top right;
+    }
+    .user-menu.open .dropdown { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    .dropdown-header { display: flex; align-items: center; gap: 11px; padding: 10px 10px 12px; }
+    .dh-avatar {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--amber);
+      color: var(--navy); font-size: 16px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .dh-info strong { display: block; font-size: 13.5px; font-weight: 700; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+    .dh-info span   { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; margin-top: 2px; }
+    .dd-divider { height: 1px; background: var(--border); margin: 4px 0; }
+    .dd-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 9px; font-size: 13.5px; font-weight: 500;
+      color: var(--light); text-decoration: none; transition: background .15s, color .15s;
+    }
+    .dd-item:hover { background: rgba(255,255,255,.06); color: var(--white); }
+    .dd-item.active-link { background: rgba(244,165,53,.08); color: var(--amber); }
+    .dd-item svg { opacity: .65; flex-shrink: 0; }
+    .dd-item--danger { color: #f87171; }
+    .dd-item--danger:hover { background: rgba(248,113,113,.10); color: #ff6b6b; }
+
+    /* ── PAGE LAYOUT ─────────────────────────── */
+    .page-wrap {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 0;
+      min-height: 100vh;
+      padding-top: 80px;
+    }
+
+    /* ── SIDEBAR ─────────────────────────────── */
+    .sidebar {
+      background: var(--navy2);
+      border-right: 1px solid var(--border);
+      padding: 36px 24px;
+      position: sticky; top: 80px;
+      height: calc(100vh - 80px);
+      overflow-y: auto;
+    }
+
+    .sidebar-profile {
+      text-align: center;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .sidebar-avatar {
+      width: 64px; height: 64px; border-radius: 18px;
+      background: var(--amber); color: var(--navy);
+      font-family: 'Playfair Display', serif;
+      font-size: 28px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 12px;
+      box-shadow: 0 8px 24px rgba(244,165,53,.3);
+    }
+    .sidebar-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px; font-weight: 700; color: var(--white);
+      margin-bottom: 4px;
+    }
+    .sidebar-email { font-size: 12px; color: var(--muted); }
+
+    .sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
+    .sidebar-nav-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.8px; color: var(--muted);
+      padding: 0 12px; margin-bottom: 6px; margin-top: 16px;
+    }
+    .sidebar-nav-label:first-child { margin-top: 0; }
+    .snav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 13.5px; font-weight: 500; color: var(--muted);
+      text-decoration: none; transition: all .2s;
+      cursor: pointer; border: none; background: none; width: 100%; text-align: left;
+    }
+    .snav-item:hover { background: rgba(255,255,255,.05); color: var(--white); }
+    .snav-item.active {
+      background: rgba(244,165,53,.1);
+      color: var(--amber);
+      font-weight: 600;
+    }
+    .snav-item svg { flex-shrink: 0; opacity: .7; width: 16px; height: 16px; }
+    .snav-item.active svg { opacity: 1; }
+    .snav-badge {
+      margin-left: auto;
+      background: var(--amber); color: var(--navy);
+      font-size: 10px; font-weight: 800;
+      padding: 2px 7px; border-radius: 20px; min-width: 20px; text-align: center;
+    }
+
+    /* ── MAIN CONTENT ────────────────────────── */
+    .main-content { padding: 40px 48px 60px; }
+
+    /* Page header */
+    .page-header { margin-bottom: 32px; }
+    .page-eyebrow {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 2px; color: var(--amber); margin-bottom: 8px;
+    }
+    .page-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px; font-weight: 900; color: var(--white);
+      line-height: 1.2;
+    }
+    .page-sub { font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+    /* ── SUMMARY CARDS ───────────────────────── */
+    .summary-cards {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 14px; margin-bottom: 32px;
+    }
+    .sum-card {
+      background: var(--navy2);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px 22px;
+      transition: border-color .2s;
+    }
+    .sum-card:hover { border-color: rgba(244,165,53,.2); }
+    .sum-card-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; }
+    .sum-card-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px; font-weight: 900; color: var(--amber); line-height: 1;
+    }
+    .sum-card-sub { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+    /* ── FILTER BAR ──────────────────────────── */
+    .filter-bar {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 24px; flex-wrap: wrap;
+    }
+    .filter-tabs { display: flex; gap: 4px; }
+    .ftab {
+      padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1.5px solid var(--border);
+      background: transparent; color: var(--muted);
+      transition: all .2s; font-family: 'Inter', sans-serif;
+    }
+    .ftab:hover { border-color: rgba(244,165,53,.3); color: var(--light); }
+    .ftab.active { background: var(--amber); color: var(--navy); border-color: var(--amber); }
+    .filter-sep { width: 1px; height: 28px; background: var(--border); }
+    .search-input-wrap { position: relative; flex: 1; min-width: 200px; max-width: 300px; }
+    .search-input-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 15px; height: 15px; }
+    .filter-search {
+      width: 100%; background: rgba(255,255,255,.05);
+      border: 1.5px solid var(--border); border-radius: 9px;
+      padding: 9px 14px 9px 36px;
+      color: var(--white); font-size: 13px; font-family: 'Inter', sans-serif;
+      outline: none; transition: border-color .2s;
+    }
+    .filter-search::placeholder { color: var(--muted); }
+    .filter-search:focus { border-color: var(--amber); }
+    .sort-select {
+      background: rgba(255,255,255,.05); border: 1.5px solid var(--border);
+      border-radius: 9px; padding: 9px 14px;
+      color: var(--light); font-size: 13px; font-family: 'Inter', sans-serif;
+      outline: none; cursor: pointer; transition: border-color .2s;
+      color-scheme: dark;
+    }
+    .sort-select:focus { border-color: var(--amber); }
+    .sort-select option { background: var(--navy2); }
+
+    /* ── RENTAL CARD ─────────────────────────── */
+    .rentals-list { display: flex; flex-direction: column; gap: 16px; }
+
+    .rental-card {
+      background: var(--navy2);
+      border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      transition: border-color .25s, box-shadow .25s;
+    }
+    .rental-card:hover {
+      border-color: rgba(244,165,53,.2);
+      box-shadow: 0 8px 32px rgba(0,0,0,.25);
+    }
+
+    /* Card top bar - status color line */
+    .rental-card-bar {
+      height: 3px;
+    }
+    .rental-card-bar.completed  { background: linear-gradient(90deg, var(--s-green), transparent); }
+    .rental-card-bar.active     { background: linear-gradient(90deg, var(--s-blue),  transparent); }
+    .rental-card-bar.pending    { background: linear-gradient(90deg, var(--s-amber), transparent); }
+    .rental-card-bar.cancelled  { background: linear-gradient(90deg, var(--s-gray),  transparent); }
+
+    .rental-card-body {
+      display: grid;
+      grid-template-columns: 100px 1fr auto;
+      gap: 20px;
+      padding: 20px 24px;
+      align-items: center;
+    }
+
+    /* Car thumbnail */
+    .rental-thumb {
+      width: 100px; height: 72px; border-radius: 10px;
+      overflow: hidden; background: var(--navy3); flex-shrink: 0;
+      position: relative;
+    }
+    .rental-thumb img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .rental-thumb-fallback {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center; opacity: .3;
+    }
+
+    /* Car info */
+    .rental-info {}
+    .rental-car-brand { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 3px; }
+    .rental-car-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px; font-weight: 700; color: var(--white);
+      margin-bottom: 10px;
+    }
+    .rental-meta {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .rental-meta-item {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 12px; color: var(--muted);
+    }
+    .rental-meta-item svg { width: 13px; height: 13px; opacity: .7; flex-shrink: 0; }
+    .rental-meta-item strong { color: var(--light); font-weight: 600; }
+    .meta-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--border); }
+
+    /* Right side: price + status + action */
+    .rental-right {
+      display: flex; flex-direction: column;
+      align-items: flex-end; gap: 10px; flex-shrink: 0;
+    }
+    .rental-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 20px;
+      font-size: 12px; font-weight: 700; letter-spacing: .3px;
+    }
+    .rental-status .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+    }
+    .rental-status.completed { background: rgba(34,197,94,.12); color: #4ade80; }
+    .rental-status.completed .dot { background: #4ade80; }
+    .rental-status.active    { background: rgba(59,130,246,.12); color: #60a5fa; }
+    .rental-status.active    .dot { background: #60a5fa; animation: blink 1.4s ease-in-out infinite; }
+    .rental-status.pending   { background: rgba(245,158,11,.12); color: #fbbf24; }
+    .rental-status.pending   .dot { background: #fbbf24; }
+    .rental-status.cancelled { background: rgba(107,114,128,.12); color: #9ca3af; }
+    .rental-status.cancelled .dot { background: #9ca3af; }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .rental-price {
+      text-align: right;
+    }
+    .rental-price-label { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .rental-price-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; font-weight: 700; color: var(--amber);
+    }
+
+    .rental-actions { display: flex; gap: 8px; }
+    .btn-sm {
+      padding: 7px 14px; border-radius: 8px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      border: 1.5px solid var(--border); background: transparent;
+      color: var(--light); transition: all .2s;
+      font-family: 'Inter', sans-serif; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-sm:hover { border-color: rgba(255,255,255,.25); color: var(--white); }
+    .btn-sm-amber {
+      border-color: rgba(244,165,53,.4);
+      color: var(--amber);
+    }
+    .btn-sm-amber:hover { background: var(--amber); color: var(--navy); border-color: var(--amber); }
+    .btn-sm svg { width: 12px; height: 12px; }
+
+    /* Expand row */
+    .rental-expand {
+      padding: 0 24px;
+      max-height: 0; overflow: hidden;
+      transition: max-height .35s ease, padding .35s ease;
+    }
+    .rental-expand.open {
+      max-height: 400px;
+      padding: 0 24px 20px;
+    }
+    .expand-inner {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+    .expand-group-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.5px; color: var(--muted); margin-bottom: 10px;
+    }
+    .expand-detail {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; padding: 7px 0;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+    }
+    .expand-detail:last-child { border-bottom: none; }
+    .expand-detail-label { color: var(--muted); }
+    .expand-detail-val   { color: var(--light); font-weight: 600; }
+    .expand-detail-val.amber { color: var(--amber); }
+
+    /* Toggle icon */
+    .expand-toggle {
+      background: none; border: none; cursor: pointer;
+      color: var(--muted); padding: 4px; border-radius: 6px;
+      transition: color .2s, transform .3s;
+      display: flex; align-items: center;
+    }
+    .expand-toggle:hover { color: var(--white); }
+    .expand-toggle.open { transform: rotate(180deg); color: var(--amber); }
+
+    /* ── EMPTY STATE ─────────────────────────── */
+    .empty-state {
+      text-align: center; padding: 80px 40px;
+    }
+    .empty-icon {
+      width: 96px; height: 96px; border-radius: 24px;
+      background: rgba(244,165,53,.08); border: 2px solid rgba(244,165,53,.15);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px; font-size: 40px;
+    }
+    .empty-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 700; color: var(--white); margin-bottom: 10px;
+    }
+    .empty-sub { font-size: 14px; color: var(--muted); line-height: 1.7; max-width: 320px; margin: 0 auto 28px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--amber); color: var(--navy);
+      padding: 12px 28px; border-radius: 10px;
+      font-size: 14px; font-weight: 700; text-decoration: none;
+      transition: all .2s;
+    }
+    .btn-primary:hover { background: var(--amber2); transform: translateY(-2px); }
+
+    /* ── PAGINATION ──────────────────────────── */
+    .pagination {
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px; margin-top: 36px;
+    }
+    .page-btn {
+      width: 36px; height: 36px; border-radius: 9px;
+      border: 1.5px solid var(--border); background: transparent;
+      color: var(--muted); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all .2s; font-family: 'Inter', sans-serif;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .page-btn:hover { border-color: rgba(255,255,255,.25); color: var(--white); }
+    .page-btn.active { background: var(--amber); color: var(--navy); border-color: var(--amber); }
+    .page-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+    /* ── TOAST ───────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 32px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--navy2); border: 1px solid rgba(244,165,53,.3);
+      color: var(--white); padding: 13px 22px; border-radius: 12px;
+      font-size: 14px; font-weight: 500; z-index: 999;
+      opacity: 0; transition: all .3s; white-space: nowrap;
+      box-shadow: 0 16px 40px rgba(0,0,0,.4);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── RESPONSIVE ──────────────────────────── */
+    @media (max-width: 1024px) {
+      .summary-cards { grid-template-columns: repeat(2,1fr); }
+      .main-content { padding: 32px 28px 60px; }
+    }
+    @media (max-width: 860px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .page-wrap { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .expand-inner { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .main-content { padding: 24px 16px 60px; }
+      .summary-cards { grid-template-columns: repeat(2,1fr); gap: 10px; }
+      .rental-card-body { grid-template-columns: 80px 1fr; gap: 14px; }
+      .rental-right { display: none; }
+      .expand-inner { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav>
+  <a class="nav-logo" href="/">
+    <div class="nav-logo-icon">F</div>
+    <span>FU<em>Car</em>Renting</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/">Trang chủ</a></li>
+    <li><a href="/cars">Xe thuê</a></li>
+    <li><a href="/my-rentals" class="active">Lịch sử</a></li>
+  </ul>
+  <div class="nav-actions">
+    <div class="user-menu" id="userMenu">
+      <button class="user-trigger" id="userTrigger" type="button">
+        <div class="user-avatar"
+             th:text="${#strings.substring(session.customer.customerName,0,1).toUpperCase()}">N</div>
+        <span class="user-name"
+              th:text="${#strings.length(session.customer.customerName) > 16
+                         ? #strings.substring(session.customer.customerName,0,16)+'…'
+                         : session.customer.customerName}">Nguyễn Văn A</span>
+        <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+      <div class="dropdown" id="dropdown">
+        <div class="dropdown-header">
+          <div class="dh-avatar" th:text="${#strings.substring(session.customer.customerName,0,1).toUpperCase()}">N</div>
+          <div class="dh-info">
+            <strong th:text="${session.customer.customerName}">Nguyễn Văn A</strong>
+            <span   th:text="${session.customer.email}">email@gmail.com</span>
+          </div>
+        </div>
+        <div class="dd-divider"></div>
+        <a href="/profile"         class="dd-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Hồ sơ cá nhân
+        </a>
+        <a href="/my-rentals"      class="dd-item active-link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Lịch sử thuê xe
+        </a>
+        <a href="/my-reviews"      class="dd-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Đánh giá của tôi
+        </a>
+        <a href="/change-password" class="dd-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Đổi mật khẩu
+        </a>
+        <div class="dd-divider"></div>
+        <a href="/logout" class="dd-item dd-item--danger">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Đăng xuất
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════ PAGE LAYOUT ══════════════ -->
+<div class="page-wrap">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-profile">
+      <div class="sidebar-avatar"
+           th:text="${#strings.substring(session.customer.customerName,0,1).toUpperCase()}">N</div>
+      <div class="sidebar-name" th:text="${session.customer.customerName}">Nguyễn Văn A</div>
+      <div class="sidebar-email" th:text="${session.customer.email}">email@gmail.com</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-nav-label">Tài khoản</div>
+      <a href="/profile" class="snav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Hồ sơ cá nhân
+      </a>
+      <a href="/change-password" class="snav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Đổi mật khẩu
+      </a>
+
+      <div class="sidebar-nav-label">Giao dịch</div>
+      <a href="/my-rentals" class="snav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Lịch sử thuê xe
+        <span class="snav-badge" th:text="${rentals != null ? rentals.size() : 0}">5</span>
+      </a>
+      <a href="/my-reviews" class="snav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Đánh giá của tôi
+      </a>
+
+      <div class="sidebar-nav-label">Khác</div>
+      <a href="/cars" class="snav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3"/><rect x="9" y="11" width="14" height="10" rx="1"/><circle cx="12" cy="21" r="1"/><circle cx="20" cy="21" r="1"/></svg>
+        Thuê xe mới
+      </a>
+      <a href="/logout" class="snav-item" style="color:#f87171; margin-top: 8px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Đăng xuất
+      </a>
+    </nav>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main-content">
+
+    <!-- Page header -->
+    <div class="page-header">
+      <div class="page-eyebrow">Tài khoản của bạn</div>
+      <h1 class="page-title">Lịch sử thuê xe</h1>
+      <p class="page-sub"
+         th:text="'Xin chào ' + ${session.customer.customerName} + ', đây là toàn bộ lịch sử giao dịch của bạn.'">
+        Xin chào, đây là toàn bộ lịch sử giao dịch của bạn.
+      </p>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="summary-cards"
+         th:with="total=${rentals != null ? rentals.size() : 0},
+                  completed=${session.customer.getCompleted()},
+                  active=${session.customer.getActive()},
+                  totalSpent=${session.customer.getTotalMoney()}">
+      <div class="sum-card">
+        <div class="sum-card-label">Tổng giao dịch</div>
+        <div class="sum-card-val" th:text="${total}">12</div>
+        <div class="sum-card-sub">lần thuê xe</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-card-label">Đang thuê</div>
+        <div class="sum-card-val" th:text="${active}" style="color: #60a5fa;">2</div>
+        <div class="sum-card-sub">giao dịch hiện tại</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-card-label">Đã hoàn thành</div>
+        <div class="sum-card-val" th:text="${completed}" style="color: #4ade80;">9</div>
+        <div class="sum-card-sub">chuyến đi</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-card-label">Tổng chi tiêu</div>
+        <div class="sum-card-val" style="font-size:20px;"
+             th:text="${#numbers.formatInteger(totalSpent, 1, 'COMMA') + ' đ'}">12.500.000 đ</div>
+        <div class="sum-card-sub">tất cả giao dịch</div>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <div class="filter-tabs">
+        <button class="ftab active" onclick="filterRentals('all',   this)">Tất cả</button>
+        <button class="ftab"        onclick="filterRentals('active',    this)">Đang thuê</button>
+        <button class="ftab"        onclick="filterRentals('completed', this)">Hoàn thành</button>
+        <button class="ftab"        onclick="filterRentals('pending',   this)">Chờ xử lý</button>
+        <button class="ftab"        onclick="filterRentals('cancelled', this)">Đã huỷ</button>
+      </div>
+      <span class="filter-sep"></span>
+      <div class="search-input-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" class="filter-search" placeholder="Tìm tên xe..."
+               oninput="searchRentals(this.value)" id="searchInput"/>
+      </div>
+      <select class="sort-select" onchange="sortRentals(this.value)">
+        <option value="newest">Mới nhất</option>
+        <option value="oldest">Cũ nhất</option>
+        <option value="price-high">Giá cao nhất</option>
+        <option value="price-low">Giá thấp nhất</option>
+      </select>
+    </div>
+
+    <!-- ── RENTAL LIST ── -->
+
+    <!-- Empty state (khi không có giao dịch nào) -->
+    <div class="empty-state" th:if="${rentals == null or rentals.isEmpty()}" id="emptyState">
+      <div class="empty-icon">🚗</div>
+      <div class="empty-title">Chưa có giao dịch nào</div>
+      <p class="empty-sub">Bạn chưa thuê xe lần nào. Hãy khám phá đội xe của chúng tôi và bắt đầu hành trình đầu tiên!</p>
+      <a href="/cars" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        Khám phá xe ngay
+      </a>
+    </div>
+
+    <!-- Empty search result -->
+    <div class="empty-state" id="emptySearch" style="display:none;">
+      <div class="empty-icon">🔍</div>
+      <div class="empty-title">Không tìm thấy kết quả</div>
+      <p class="empty-sub">Không có giao dịch nào khớp với từ khoá hoặc bộ lọc bạn chọn.</p>
+    </div>
+
+    <!-- List -->
+    <div class="rentals-list" id="rentalsList" th:if="${rentals != null and !rentals.isEmpty()}">
+
+      <div th:each="rental, stat : ${rentals}"
+           class="rental-card"
+           th:attr="data-status=${rental.statusRental.name().toLowerCase()},
+                    data-carname=${rental.car.carName.toLowerCase()},
+                    data-price=${rental.rentPrice}"
+           th:id="'rental-' + ${stat.index}">
+
+        <!-- Status color bar -->
+        <div class="rental-card-bar"
+             th:classappend="${rental.statusRental.name() == 'COMPLETED' ? 'completed' :
+                               rental.statusRental.name() == 'ACTIVE'    ? 'active'    :
+                               rental.statusRental.name() == 'PENDING'   ? 'pending'   : 'cancelled'}">
+        </div>
+
+        <div class="rental-card-body">
+
+          <!-- Thumbnail -->
+          <div class="rental-thumb">
+            <img th:if="${rental.car.images != null and !rental.car.images.isEmpty()}"
+                 th:src="${rental.car.images.get(0).imageUrl}"
+                 th:alt="${rental.car.carName}"
+                 onerror="this.style.display='none'"/>
+            <div class="rental-thumb-fallback">
+              <svg width="50" height="30" viewBox="0 0 300 130" fill="white">
+                <path d="M30 90 Q40 55 100 48 L130 32 Q180 18 210 25 L260 30 Q285 38 290 70 L295 90 Q297 95 290 96 L30 96 Q22 96 30 90Z"/>
+                <circle cx="80"  cy="100" r="18"/><circle cx="80"  cy="100" r="10" fill="#142233"/>
+                <circle cx="220" cy="100" r="18"/><circle cx="220" cy="100" r="10" fill="#142233"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div class="rental-info">
+            <div class="rental-car-brand" th:text="${rental.car.carProducer.producerName}">Toyota</div>
+            <div class="rental-car-name"  th:text="${rental.car.carName}">Camry 2.5Q</div>
+            <div class="rental-meta">
+              <div class="rental-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                Lấy xe: <strong th:text="${#temporals.format(rental.pickupDate,'dd/MM/yyyy')}">15/01/2025</strong>
+              </div>
+              <span class="meta-sep"></span>
+              <div class="rental-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                Trả xe: <strong th:text="${#temporals.format(rental.returnDate,'dd/MM/yyyy')}">18/01/2025</strong>
+              </div>
+              <span class="meta-sep"></span>
+              <div class="rental-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                <strong th:text="${#temporals.format(rental.returnDate,'yyyy') != null ?
+                  T(java.time.temporal.ChronoUnit).DAYS.between(rental.pickupDate, rental.returnDate) + ' ngày'
+                  : '—'}">3 ngày</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: status + price + actions -->
+          <div class="rental-right">
+            <span class="rental-status"
+                  th:classappend="${rental.statusRental.name() == 'COMPLETED' ? 'completed' :
+                                    rental.statusRental.name() == 'ACTIVE'    ? 'active'    :
+                                    rental.statusRental.name() == 'PENDING'   ? 'pending'   : 'cancelled'}">
+              <span class="dot"></span>
+              <span th:text="${rental.statusRental.name() == 'COMPLETED' ? 'Hoàn thành' :
+                               rental.statusRental.name() == 'ACTIVE'    ? 'Đang thuê'  :
+                               rental.statusRental.name() == 'PENDING'   ? 'Chờ xử lý' : 'Đã huỷ'}">
+                Hoàn thành
+              </span>
+            </span>
+
+            <div class="rental-price">
+              <div class="rental-price-label">Tổng tiền</div>
+              <div class="rental-price-val" th:text="${rental.car.formatVNDText()}">850.000 VNĐ</div>
+            </div>
+
+            <div class="rental-actions">
+              <a th:href="@{/cars/{id}(id=${rental.car.carId})}" class="btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                Xem xe
+              </a>
+              <button class="btn-sm btn-sm-amber"
+                      th:if="${rental.statusRental.name() == 'COMPLETED'}"
+                      th:onclick="'openReview(' + ${rental.car.carId} + ', \'' + ${rental.car.carName} + '\')'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                Đánh giá
+              </button>
+              <button class="expand-toggle"
+                      th:id="'toggle-' + ${stat.index}"
+                      th:onclick="'toggleExpand(' + ${stat.index} + ')'">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Expandable detail -->
+        <div class="rental-expand" th:id="'expand-' + ${stat.index}">
+          <div class="expand-inner">
+            <div>
+              <div class="expand-group-label">Thông tin xe</div>
+              <div class="expand-detail">
+                <span class="expand-detail-label">Hãng sản xuất</span>
+                <span class="expand-detail-val" th:text="${rental.car.carProducer.producerName}">Toyota</span>
+              </div>
+              <div class="expand-detail">
+                <span class="expand-detail-label">Năm sản xuất</span>
+                <span class="expand-detail-val" th:text="${rental.car.carModelYear}">2023</span>
+              </div>
+              <div class="expand-detail">
+                <span class="expand-detail-label">Màu sắc</span>
+                <span class="expand-detail-val" th:text="${rental.car.color}">Trắng</span>
+              </div>
+              <div class="expand-detail">
+                <span class="expand-detail-label">Số chỗ</span>
+                <span class="expand-detail-val" th:text="${rental.car.capacity} + ' chỗ'">5 chỗ</span>
+              </div>
+            </div>
+            <div>
+              <div class="expand-group-label">Thông tin chuyến đi</div>
+              <div class="expand-detail">
+                <span class="expand-detail-label">Ngày lấy xe</span>
+                <span class="expand-detail-val" th:text="${#temporals.format(rental.pickupDate,'dd/MM/yyyy')}">15/01/2025</span>
+              </div>
+              <div class="expand-detail">
+                <span class="expand-detail-label">Ngày trả xe</span>
+                <span class="expand-detail-val" th:text="${#temporals.format(rental.returnDate,'dd/MM/yyyy')}">18/01/2025</span>
+              </div>
+              <div class="expand-detail">
+                <span class="expand-detail-label">Số ngày thuê</span>
+                <span class="expand-detail-val"
+                      th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(rental.pickupDate, rental.returnDate)} + ' ngày'">3 ngày</span>
+              </div>
+              <div class="expand-detail">
+                <span class="expand-detail-label">Trạng thái</span>
+                <span class="expand-detail-val"
+                      th:text="${rental.statusRental.name() == 'COMPLETED' ? 'Hoàn thành' :
+                                  rental.statusRental.name() == 'ACTIVE'    ? 'Đang thuê'  :
+                                  rental.statusRental.name() == 'PENDING'   ? 'Chờ xử lý' : 'Đã huỷ'}">Hoàn thành</span>
+              </div>
+            </div>
+            <div>
+              <div class="expand-group-label">Chi phí</div>
+              <div class="expand-detail">
+                <span class="expand-detail-label">Giá / ngày</span>
+                <span class="expand-detail-val" th:text="${rental.car.formatVNDText()}">850.000 VNĐ</span>
+              </div>
+              <div class="expand-detail">
+                <span class="expand-detail-label">Số ngày</span>
+                <span class="expand-detail-val"
+                      th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(rental.pickupDate, rental.returnDate)} + ' ngày'">3 ngày</span>
+              </div>
+              <div class="expand-detail">
+                <span class="expand-detail-label">Tổng cộng</span>
+                <span class="expand-detail-val amber" th:text="${rental.car.formatVNDText()}">2.550.000 VNĐ</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /rental-card -->
+
+    </div><!-- /rentals-list -->
+
+    <!-- Pagination -->
+<!--    <div class="pagination" th:if="${totalPages != null and totalPages > 1}">-->
+<!--      <button class="page-btn" th:disabled="${currentPage == 0}"-->
+<!--              th:onclick="'window.location=\'/my-rentals?page=' + ${currentPage - 1} + '\''">‹</button>-->
+<!--      <button class="page-btn"-->
+<!--              th:each="i : ${#numbers.sequence(0, totalPages - 1)}"-->
+<!--              th:classappend="${i == currentPage ? ' active' : ''}"-->
+<!--              th:text="${i + 1}"-->
+<!--              th:onclick="'window.location=\'/my-rentals?page=' + ${i} + '\''">1</button>-->
+<!--      <button class="page-btn" th:disabled="${currentPage == totalPages - 1}"-->
+<!--              th:onclick="'window.location=\'/my-rentals?page=' + ${currentPage + 1} + '\''">›</button>-->
+<!--    </div>-->
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Dropdown ──────────────────────────────────
+  const userMenu    = document.getElementById('userMenu');
+  const userTrigger = document.getElementById('userTrigger');
+  if (userTrigger) {
+    userTrigger.addEventListener('click', e => { e.stopPropagation(); userMenu.classList.toggle('open'); });
+    document.addEventListener('click', e => { if (!userMenu.contains(e.target)) userMenu.classList.remove('open'); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') userMenu.classList.remove('open'); });
+  }
+
+  // ── Expand / collapse card ────────────────────
+  function toggleExpand(idx) {
+    const expand = document.getElementById('expand-' + idx);
+    const toggle = document.getElementById('toggle-'  + idx);
+    const isOpen = expand.classList.contains('open');
+    expand.classList.toggle('open', !isOpen);
+    toggle.classList.toggle('open', !isOpen);
+  }
+
+  // ── Filter by status ──────────────────────────
+  let currentFilter = 'all';
+  let currentSearch = '';
+
+  function filterRentals(status, btn) {
+    currentFilter = status;
+    document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+
+  function searchRentals(query) {
+    currentSearch = query.toLowerCase().trim();
+    applyFilters();
+  }
+
+  function sortRentals(val) {
+    const list  = document.getElementById('rentalsList');
+    if (!list) return;
+    const cards = Array.from(list.querySelectorAll('.rental-card'));
+    cards.sort((a, b) => {
+      if (val === 'price-high') return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+      if (val === 'price-low')  return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+      // newest / oldest: rely on DOM order (controller already sorted)
+      return val === 'oldest' ? 1 : -1;
+    });
+    cards.forEach(c => list.appendChild(c));
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const list  = document.getElementById('rentalsList');
+    const empty = document.getElementById('emptySearch');
+    if (!list) return;
+
+    const cards   = list.querySelectorAll('.rental-card');
+    let visible   = 0;
+
+    cards.forEach(card => {
+      const statusMatch = currentFilter === 'all' || card.dataset.status === currentFilter;
+      const searchMatch = !currentSearch || card.dataset.carname.includes(currentSearch);
+      const show = statusMatch && searchMatch;
+      card.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+
+    if (empty) empty.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  // ── Toast ─────────────────────────────────────
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._t);
+    window._t = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ── Open review (placeholder) ─────────────────
+  function openReview(carId, carName) {
+    showToast('⭐ Chuyển đến trang đánh giá ' + carName + '...');
+    setTimeout(() => window.location.href = '/my-reviews/create?carId=' + carId, 900);
+  }
+
+  // ── Entrance animation ────────────────────────
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.rental-card, .sum-card').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = `opacity .4s ease ${i * 0.06}s, transform .4s ease ${i * 0.06}s`;
+    obs.observe(el);
+  });
+</script>
+</body>
+</html>

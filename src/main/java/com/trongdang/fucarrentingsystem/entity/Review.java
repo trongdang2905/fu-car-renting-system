@@ -26,4 +26,6 @@ public class Review {
 
     @Column(name = "comment", nullable = false, columnDefinition = "NVARCHAR(1000)")
     private String comment;
+
+
 }
