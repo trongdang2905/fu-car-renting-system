@@ -1,4 +1,4 @@
-package com.trongdang.fucarrentingsystem.dto;
+package com.trongdang.fucarrentingsystem.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

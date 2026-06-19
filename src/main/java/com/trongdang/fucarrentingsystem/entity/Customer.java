@@ -1,11 +1,9 @@
 package com.trongdang.fucarrentingsystem.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Set;
 
@@ -14,7 +12,10 @@ import java.util.Set;
 @Getter
 @Setter
 @ToString(exclude = "account")
-public class Customer {
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Customer implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long customerId;
@@ -50,7 +51,10 @@ public class Customer {
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "customer")
     private Set<CarRental> carRentals;
 
-    public int getSize(){
+    @Column(name = "is_active")
+    private boolean isActive = true;
+
+    public int getSize() {
         return carRentals.size();
     }
 

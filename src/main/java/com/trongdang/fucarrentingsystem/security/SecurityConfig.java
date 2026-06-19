@@ -1,6 +1,7 @@
 package com.trongdang.fucarrentingsystem.security;
 
 import com.trongdang.fucarrentingsystem.entity.Customer;
+import com.trongdang.fucarrentingsystem.entity.Role;
 import com.trongdang.fucarrentingsystem.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -11,6 +12,9 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -40,10 +44,18 @@ public class SecurityConfig {
                         })
                         .successHandler((request, response, authentication) -> {
                             Customer customer = customerRepository.findByEmail(authentication.getName());
+
+                            if (customer.getAccount().getRole().equals(Role.ADMIN)) {
+                                request.getSession().setAttribute("customer", customer);
+                                response.sendRedirect("/admin/dashboard");
+                                return;
+                            }
+
                             request.getSession().setAttribute("customer", customer);
                             response.sendRedirect("/");
                         })
                 )
+
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutSuccessHandler((request, response, authentication) -> {

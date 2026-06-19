@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -13,7 +14,7 @@ import java.util.Set;
 @Table
 @Getter
 @Setter
-public class CarProducer {
+public class CarProducer implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,7 +29,10 @@ public class CarProducer {
     @Column(name = "country", nullable = false, columnDefinition = "NVARCHAR(255)")
     private String country;
 
-    @OneToMany(mappedBy = "carProducer", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "carProducer"
+            , cascade = CascadeType.ALL
+            , orphanRemoval = true
+            , fetch = FetchType.EAGER)
     private Set<Car> cars = new HashSet<>();
 
     public String getCountryAndAmount() {

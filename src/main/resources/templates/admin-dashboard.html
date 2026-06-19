@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Admin Dashboard – FUCarRenting</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet"/>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --navy: #0D1B2A;
+            --navy2: #142233;
+            --navy3: #1C2E45;
+            --amber: #F4A535;
+            --amber2: #E8941F;
+            --white: #FFFFFF;
+            --muted: #8A9BB0;
+            --light: #C8D6E5;
+            --border: rgba(255, 255, 255, .08);
+            --green: #22c55e;
+            --red: #ef4444;
+            --blue: #3b82f6;
+            --purple: #a855f7;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--navy);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* ─── SIDEBAR ──────────────────────────────────── */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 260px;
+            z-index: 200;
+            background: var(--navy2);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: transform .3s;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 24px 24px 20px;
+            border-bottom: 1px solid var(--border);
+            text-decoration: none;
+        }
+
+        .sidebar-logo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: var(--amber);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 16px;
+            color: var(--navy);
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo span {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .sidebar-logo span em {
+            color: var(--amber);
+            font-style: normal;
+        }
+
+        .sidebar-badge {
+            margin-left: auto;
+            background: rgba(244, 165, 53, .15);
+            border: 1px solid rgba(244, 165, 53, .3);
+            color: var(--amber);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .sidebar-section {
+            padding: 20px 12px 8px;
+        }
+
+        .sidebar-section-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--muted);
+            padding: 0 12px;
+            margin-bottom: 6px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: background .15s, color .15s;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            font-family: 'Inter', sans-serif;
+            position: relative;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, .05);
+            color: var(--light);
+        }
+
+        .sidebar-item.active {
+            background: rgba(244, 165, 53, .1);
+            color: var(--amber);
+        }
+
+        .sidebar-item.active .sidebar-item-icon {
+            color: var(--amber);
+        }
+
+        .sidebar-item-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, .04);
+            color: var(--muted);
+            flex-shrink: 0;
+            transition: background .15s, color .15s;
+        }
+
+        .sidebar-item.active .sidebar-item-icon {
+            background: rgba(244, 165, 53, .12);
+        }
+
+        .sidebar-item:hover .sidebar-item-icon {
+            color: var(--light);
+        }
+
+        .sidebar-item-icon svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .sidebar-count {
+            margin-left: auto;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(244, 165, 53, .15);
+            color: var(--amber);
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 16px 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            transition: background .15s;
+        }
+
+        .sidebar-user:hover {
+            background: rgba(255, 255, 255, .04);
+        }
+
+        .sidebar-user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--amber);
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .sidebar-user-info strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .sidebar-user-info span {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .sidebar-logout {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #f87171;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 9px 12px;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: background .15s;
+            margin-top: 4px;
+        }
+
+        .sidebar-logout:hover {
+            background: rgba(248, 113, 113, .1);
+        }
+
+        .sidebar-logout svg {
+            width: 15px;
+            height: 15px;
+            opacity: .8;
+        }
+
+        /* ─── MAIN CONTENT ─────────────────────────────── */
+        .main {
+            margin-left: 260px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top bar */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 40px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(13, 27, 42, .7);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-title h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .topbar-title p {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, .05);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 14px;
+        }
+
+        .topbar-search svg {
+            opacity: .4;
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        .topbar-search input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--white);
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            width: 160px;
+        }
+
+        .topbar-search input::placeholder {
+            color: var(--muted);
+        }
+
+        .topbar-icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .05);
+            border: 1.5px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--muted);
+            transition: all .2s;
+            position: relative;
+        }
+
+        .topbar-icon-btn:hover {
+            border-color: rgba(244, 165, 53, .3);
+            color: var(--white);
+        }
+
+        .topbar-icon-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .notif-dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--amber);
+            border: 2px solid var(--navy2);
+        }
+
+        /* ─── CONTENT AREA ─────────────────────────────── */
+        .content {
+            padding: 36px 40px;
+            flex: 1;
+        }
+
+        /* Section eyebrow */
+        .page-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--amber);
+            margin-bottom: 6px;
+        }
+
+        /* ─── STAT CARDS ───────────────────────────────── */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--navy2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px 26px;
+            transition: border-color .2s, transform .2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--amber);
+            opacity: 0;
+            transition: opacity .2s;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(244, 165, 53, .2);
+            transform: translateY(-2px);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .stat-card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-card-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .stat-card-icon.amber {
+            background: rgba(244, 165, 53, .12);
+            color: var(--amber);
+        }
+
+        .stat-card-icon.green {
+            background: rgba(34, 197, 94, .12);
+            color: var(--green);
+        }
+
+        .stat-card-icon.blue {
+            background: rgba(59, 130, 246, .12);
+            color: var(--blue);
+        }
+
+        .stat-card-icon.purple {
+            background: rgba(168, 85, 247, .12);
+            color: var(--purple);
+        }
+
+        .stat-card-trend {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .stat-card-trend.up {
+            background: rgba(34, 197, 94, .12);
+            color: var(--green);
+        }
+
+        .stat-card-trend.down {
+            background: rgba(239, 68, 68, .12);
+            color: var(--red);
+        }
+
+        .stat-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        /* ─── MODULE CARDS ──────────────────────────────── */
+        .modules-label {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .modules-sub {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 28px;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .module-card {
+            background: var(--navy2);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .module-card:hover {
+            border-color: rgba(244, 165, 53, .25);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .3);
+        }
+
+        .module-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .module-icon-wrap {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .module-icon-wrap.amber {
+            background: rgba(244, 165, 53, .1);
+            border: 1px solid rgba(244, 165, 53, .2);
+        }
+
+        .module-icon-wrap.green {
+            background: rgba(34, 197, 94, .1);
+            border: 1px solid rgba(34, 197, 94, .2);
+        }
+
+        .module-icon-wrap.blue {
+            background: rgba(59, 130, 246, .1);
+            border: 1px solid rgba(59, 130, 246, .2);
+        }
+
+        .module-icon-wrap.purple {
+            background: rgba(168, 85, 247, .1);
+            border: 1px solid rgba(168, 85, 247, .2);
+        }
+
+        .module-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .module-code {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .module-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .module-desc {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        /* Sub-features list */
+        .module-features {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .module-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--light);
+            line-height: 1.5;
+        }
+
+        .feature-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .feature-dot.amber {
+            background: var(--amber);
+        }
+
+        .feature-dot.green {
+            background: var(--green);
+        }
+
+        .feature-dot.blue {
+            background: var(--blue);
+        }
+
+        .feature-dot.purple {
+            background: var(--purple);
+        }
+
+        .feature-code {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--muted);
+            flex-shrink: 0;
+            min-width: 80px;
+            margin-top: 1px;
+            letter-spacing: .5px;
+        }
+
+        /* Data fields tag row */
+        .module-fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 24px;
+        }
+
+        .field-tag {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--light);
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .1);
+            padding: 3px 10px;
+            border-radius: 6px;
+        }
+
+        /* Special constraint banner */
+        .module-constraint {
+            background: rgba(239, 68, 68, .06);
+            border: 1px solid rgba(239, 68, 68, .2);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 12px;
+            color: #fca5a5;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .module-constraint svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        /* Action buttons row */
+        .module-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all .2s;
+            border: none;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .action-btn svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
+        }
+
+        .action-btn.primary {
+            background: var(--amber);
+            color: var(--navy);
+        }
+
+        .action-btn.primary:hover {
+            background: var(--amber2);
+        }
+
+        .action-btn.ghost {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .1);
+            color: var(--light);
+        }
+
+        .action-btn.ghost:hover {
+            background: rgba(255, 255, 255, .1);
+            border-color: rgba(255, 255, 255, .2);
+            color: var(--white);
+        }
+
+        .action-btn.ghost.green {
+            color: var(--green);
+            border-color: rgba(34, 197, 94, .25);
+        }
+
+        .action-btn.ghost.green:hover {
+            background: rgba(34, 197, 94, .08);
+        }
+
+        .action-btn.ghost.blue {
+            color: var(--blue);
+            border-color: rgba(59, 130, 246, .25);
+        }
+
+        .action-btn.ghost.blue:hover {
+            background: rgba(59, 130, 246, .08);
+        }
+
+        .action-btn.ghost.purple {
+            color: var(--purple);
+            border-color: rgba(168, 85, 247, .25);
+        }
+
+        .action-btn.ghost.purple:hover {
+            background: rgba(168, 85, 247, .08);
+        }
+
+        /* ─── QUICK ACCESS / REPORT CARD ────────────────── */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 24px;
+        }
+
+        .report-card {
+            background: var(--navy2);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+        }
+
+        .report-card-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .report-card-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            background: rgba(168, 85, 247, .1);
+            border: 1px solid rgba(168, 85, 247, .2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .report-card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .report-card-code {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .report-desc {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.65;
+            margin-bottom: 20px;
+        }
+
+        .report-fields-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .report-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .report-field label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .report-field-input {
+            background: rgba(255, 255, 255, .05);
+            border: 1.5px solid rgba(255, 255, 255, .1);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: var(--white);
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color .2s;
+            width: 100%;
+            color-scheme: dark;
+        }
+
+        .report-field-input:focus {
+            border-color: var(--purple);
+        }
+
+        .report-constraint {
+            background: rgba(168, 85, 247, .06);
+            border: 1px solid rgba(168, 85, 247, .2);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12px;
+            color: #d8b4fe;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .report-constraint svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        /* Activity / shortcuts */
+        .shortcuts-card {
+            background: var(--navy2);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+        }
+
+        .shortcuts-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .shortcuts-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .shortcut-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+        }
+
+        .shortcut-item:last-child {
+            border-bottom: none;
+        }
+
+        .shortcut-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+
+        .shortcut-icon.amber {
+            background: rgba(244, 165, 53, .1);
+        }
+
+        .shortcut-icon.green {
+            background: rgba(34, 197, 94, .1);
+        }
+
+        .shortcut-icon.blue {
+            background: rgba(59, 130, 246, .1);
+        }
+
+        .shortcut-icon.red {
+            background: rgba(239, 68, 68, .1);
+        }
+
+        .shortcut-text strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .shortcut-text span {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .shortcut-arrow {
+            margin-left: auto;
+            color: var(--muted);
+            opacity: .5;
+            transition: opacity .2s, transform .2s;
+        }
+
+        .shortcut-item:hover .shortcut-arrow {
+            opacity: 1;
+            transform: translateX(3px);
+        }
+
+        .shortcut-item {
+            cursor: pointer;
+            transition: background .15s;
+            border-radius: 8px;
+            padding: 12px 8px;
+            margin: 0 -8px;
+        }
+
+        .shortcut-item:hover {
+            background: rgba(255, 255, 255, .03);
+        }
+
+        /* ─── RESPONSIVE ───────────────────────────────── */
+        @media (max-width: 1200px) {
+            .stat-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-260px);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .topbar {
+                padding: 16px 20px;
+            }
+
+            .content {
+                padding: 24px 20px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════ SIDEBAR ═══ -->
+<aside class="sidebar">
+    <a href="/" class="sidebar-logo">
+        <div class="sidebar-logo-icon">F</div>
+        <span>FU<em>Car</em>Renting</span>
+        <div class="sidebar-badge">Admin</div>
+    </a>
+
+    <!-- Quản lý -->
+    <div class="sidebar-section">
+        <div class="sidebar-section-label">Quản lý</div>
+
+        <a href="/admin/dashboard" class="sidebar-item active">
+            <div class="sidebar-item-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+            </div>
+            Dashboard
+        </a>
+
+        <a href="/admin/customers" class="sidebar-item">
+            <div class="sidebar-item-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+            </div>
+            Khách hàng
+            <span class="sidebar-count" th:text="${statics['numberOfCustomers']}">248</span>
+        </a>
+
+        <a href="/admin/cars" class="sidebar-item">
+            <div class="sidebar-item-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h8l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2z"/>
+                    <circle cx="7.5" cy="17" r="1.5"/>
+                    <circle cx="16.5" cy="17" r="1.5"/>
+                </svg>
+            </div>
+            Xe ô tô
+            <span class="sidebar-count" th:text="${statics['numberOfCars']}">87</span>
+        </a>
+
+        <a href="/admin/rentals" class="sidebar-item">
+            <div class="sidebar-item-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <path d="M16 2v4M8 2v4M3 10h18"/>
+                </svg>
+            </div>
+            Giao dịch thuê xe
+            <span class="sidebar-count" th:text="${statics['numberOfTransactions']}">132</span>
+        </a>
+
+        <a href="/admin/reports" class="sidebar-item">
+            <div class="sidebar-item-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="20" x2="18" y2="10"/>
+                    <line x1="12" y1="20" x2="12" y2="4"/>
+                    <line x1="6" y1="20" x2="6" y2="14"/>
+                </svg>
+            </div>
+            Báo cáo thống kê
+        </a>
+    </div>
+
+    <!-- Hệ thống -->
+    <div class="sidebar-section">
+        <div class="sidebar-section-label">Hệ thống</div>
+        <a href="#" class="sidebar-item">
+            <div class="sidebar-item-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+                </svg>
+            </div>
+            Hãng xe (Producer)
+        </a>
+        <a href="#" class="sidebar-item">
+            <div class="sidebar-item-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                </svg>
+            </div>
+            Cài đặt
+        </a>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <div class="sidebar-user-avatar">A</div>
+            <div class="sidebar-user-info">
+                <strong>Admin</strong>
+                <span>admin@fucar.vn</span>
+            </div>
+        </div>
+        <a href="/logout" class="sidebar-logout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            Đăng xuất
+        </a>
+    </div>
+</aside>
+
+<!-- ═══════════════════════════════════ MAIN ═══ -->
+<div class="main">
+
+    <!-- Top bar -->
+    <div class="topbar">
+        <div class="topbar-title">
+            <h1>Admin Dashboard</h1>
+            <p>Quản lý hệ thống FUCarRenting · Thứ ba, 16/06/2026</p>
+        </div>
+        <div class="topbar-right">
+            <div class="topbar-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="M21 21l-4.35-4.35"/>
+                </svg>
+                <input type="text" placeholder="Tìm kiếm nhanh..."/>
+            </div>
+            <div class="topbar-icon-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <div class="notif-dot"></div>
+            </div>
+            <div class="topbar-icon-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+        <!-- Eyebrow -->
+        <div class="page-eyebrow">Tổng quan hệ thống</div>
+
+        <!-- ── STAT CARDS ── -->
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <div class="stat-card-icon amber">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <!--          <span class="stat-card-trend up">+12%</span>-->
+                </div>
+                <div class="stat-num" th:text="${statics['numberOfCustomers']}">248</div>
+                <div class="stat-label">Tổng khách hàng</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <div class="stat-card-icon green">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h8l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2z"/>
+                            <circle cx="7.5" cy="17" r="1.5"/>
+                            <circle cx="16.5" cy="17" r="1.5"/>
+                        </svg>
+                    </div>
+                    <!--          <span class="stat-card-trend up">+5</span>-->
+                </div>
+                <div class="stat-num" th:text="${statics['numberOfCars']}">87</div>
+                <div class="stat-label">Tổng xe ô tô</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <div class="stat-card-icon blue">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2"/>
+                            <path d="M16 2v4M8 2v4M3 10h18"/>
+                        </svg>
+                    </div>
+                    <!--          <span class="stat-card-trend up">+8%</span>-->
+                </div>
+                <div class="stat-num" th:text="${statics['numberOfTransactions']}">132</div>
+                <div class="stat-label">Giao dịch tháng này</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <div class="stat-card-icon purple">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23"/>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                    </div>
+                    <!--          <span class="stat-card-trend up">+23%</span>-->
+                </div>
+                <div class="stat-num" th:text="${statics['totalRevenue']}">1.2 tỷ</div>
+                <div class="stat-label">Doanh thu tháng này</div>
+            </div>
+        </div>
+
+        <!-- ── MODULES ── -->
+        <div class="modules-label">Danh sách chức năng Admin</div>
+        <div class="modules-sub">Bốn nhóm chức năng chính theo đặc tả yêu cầu hệ thống (FR-ADMIN)</div>
+
+        <div class="modules-grid">
+
+            <!-- ── FR-ADMIN-01: Quản lý khách hàng ── -->
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon-wrap amber">👤</div>
+                    <div class="module-meta">
+                        <div class="module-code">FR-ADMIN-01 · Quản lý khách hàng</div>
+                        <div class="module-title">Quản lý thông tin khách hàng</div>
+                        <div class="module-desc">Admin có toàn quyền thực hiện các thao tác CRUD trên bảng Customer. Hỗ
+                            trợ phân trang và tìm kiếm.
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="module-features">
+                    <li class="module-feature">
+                        <span class="feature-dot amber"></span>
+                        <span class="feature-code">FR-ADMIN-01a</span>
+                        <span>Xem danh sách khách hàng (có phân trang, tìm kiếm theo tên / email / SĐT)</span>
+                    </li>
+                    <li class="module-feature">
+                        <span class="feature-dot amber"></span>
+                        <span class="feature-code">FR-ADMIN-01b</span>
+                        <span>Xem chi tiết thông tin khách hàng</span>
+                    </li>
+                    <li class="module-feature">
+                        <span class="feature-dot amber"></span>
+                        <span class="feature-code">FR-ADMIN-01c</span>
+                        <span>Thêm mới khách hàng vào hệ thống</span>
+                    </li>
+                    <li class="module-feature">
+                        <span class="feature-dot amber"></span>
+                        <span class="feature-code">FR-ADMIN-01d</span>
+                        <span>Cập nhật thông tin khách hàng</span>
+                    </li>
+                    <li class="module-feature">
+                        <span class="feature-dot amber"></span>
+                        <span class="feature-code">FR-ADMIN-01e</span>
+                        <span>Xóa khách hàng khỏi hệ thống</span>
+                    </li>
+                </ul>
+
+                <div class="module-fields">
+                    <span class="field-tag">CustomerID</span>
+                    <span class="field-tag">CustomerName</span>
+                    <span class="field-tag">Mobile</span>
+                    <span class="field-tag">Birthday</span>
+                    <span class="field-tag">IdentityCard</span>
+                    <span class="field-tag">LicenceNumber</span>
+                    <span class="field-tag">LicenceDate</span>
+                    <span class="field-tag">Email</span>
+                    <span class="field-tag">Password</span>
+                    <span class="field-tag">AccountID</span>
+                </div>
+
+                <div class="module-actions">
+                    <a href="/admin/customers" class="action-btn primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                        Vào trang quản lý
+                    </a>
+                    <button class="action-btn ghost" onclick="showToast('📋 FR-ADMIN-01: Xem danh sách khách hàng')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        Danh sách
+                    </button>
+                    <button class="action-btn ghost green" onclick="showToast('➕ FR-ADMIN-01c: Thêm khách hàng mới')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Thêm mới
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── FR-ADMIN-02: Quản lý xe ── -->
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon-wrap green">🚗</div>
+                    <div class="module-meta">
+                        <div class="module-code">FR-ADMIN-02 · Quản lý xe ô tô</div>
+                        <div class="module-title">Quản lý thông tin xe ô tô</div>
+                        <div class="module-desc">Admin quản lý thông tin xe bao gồm thêm, xem, sửa và xóa. Hành vi xóa
+                            có quy tắc đặc biệt tùy theo lịch sử giao dịch.
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="module-features">
+                    <li class="module-feature">
+                        <span class="feature-dot green"></span>
+                        <span class="feature-code">FR-ADMIN-02a</span>
+                        <span>Xem danh sách xe (lọc theo hãng, trạng thái)</span>
+                    </li>
+                    <li class="module-feature">
+                        <span class="feature-dot green"></span>
+                        <span class="feature-code">FR-ADMIN-02b</span>
+                        <span>Xem chi tiết thông tin xe</span>
+                    </li>
+                    <li class="module-feature">
+                        <span class="feature-dot green"></span>
+                        <span class="feature-code">FR-ADMIN-02c</span>
+                        <span>Thêm mới xe (bao gồm chọn CarProducer)</span>
+                    </li>
+                    <li class="module-feature">
+                        <span class="feature-dot green"></span>
+                        <span class="feature-code">FR-ADMIN-02d</span>
+                        <span>Cập nhật thông tin xe</span>
+                    </li>
+                    <li class="module-feature">
+                        <span class="feature-dot green"></span>
+                        <span class="feature-code">FR-ADMIN-02e</span>
+                        <span>Xóa xe (có logic đặc biệt — xem ràng buộc bên dưới)</span>
+                    </li>
+                </ul>
+
+                <div class="module-constraint">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <div>
+                        <strong>Logic xóa xe (FR-ADMIN-02e):</strong><br/>
+                        · Chưa có giao dịch nào → <strong>Xóa hoàn toàn</strong> khỏi database<br/>
+                        · Đã tồn tại trong giao dịch → <strong>Chỉ cập nhật Status</strong> (Inactive / Deleted), KHÔNG
+                        xóa dữ liệu
+                    </div>
+                </div>
+
+                <div class="module-fields">
+                    <span class="field-tag">CarID</span>
+                    <span class="field-tag">CarName</span>
+                    <span class="field-tag">CarModelYear</span>
+                    <span class="field-tag">Color</span>
+                    <span class="field-tag">Capacity</span>
+                    <span class="field-tag">Description</span>
+                    <span class="field-tag">ImportDate</span>
+                    <span class="field-tag">ProducerID</span>
+                    <span class="field-tag">RentPrice</span>
+                    <span class="field-tag">Status</span>
+                </div>
+
+                <div class="module-actions">
+                    <a href="/admin/cars" class="action-btn primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                        Vào trang quản lý
+                    </a>
+                    <button class="action-btn ghost" onclick="showToast('🚗 FR-ADMIN-02a: Xem danh sách xe')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+                        </svg>
+                        Danh sách
+                    </button>
+                    <button class="action-btn ghost green" onclick="showToast('➕ FR-ADMIN-02c: Thêm xe mới')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Thêm xe
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── FR-ADMIN-03: Giao dịch thuê xe ── -->
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon-wrap blue">📋</div>
+                    <div class="module-meta">
+                        <div class="module-code">FR-ADMIN-03 · Giao dịch thuê xe</div>
+                        <div class="module-title">Quản lý giao dịch thuê xe</div>
+                        <div class="module-desc">Admin xem và quản lý toàn bộ giao dịch thuê xe của tất cả khách hàng.
+                            Có thể cập nhật trạng thái và xóa giao dịch.
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="module-features">
+                    <li class="module-feature">
+                        <span class="feature-dot blue"></span>
+                        <span class="feature-code">FR-ADMIN-03a</span>
+                        <span>Xem danh sách toàn bộ giao dịch thuê xe của tất cả khách hàng</span>
+                    </li>
+                    <li class="module-feature">
+                        <span class="feature-dot blue"></span>
+                        <span class="feature-code">FR-ADMIN-03b</span>
+                        <span>Xem chi tiết thông tin một giao dịch</span>
+                    </li>
+                    <li class="module-feature">
+                        <span class="feature-dot blue"></span>
+                        <span class="feature-code">FR-ADMIN-03c</span>
+                        <span>Cập nhật trạng thái giao dịch (Pending / Active / Completed / Cancelled…)</span>
+                    </li>
+                    <li class="module-feature">
+                        <span class="feature-dot blue"></span>
+                        <span class="feature-code">FR-ADMIN-03d</span>
+                        <span>Xóa giao dịch khỏi hệ thống</span>
+                    </li>
+                </ul>
+
+                <div class="module-fields">
+                    <span class="field-tag">CustomerID</span>
+                    <span class="field-tag">CarID</span>
+                    <span class="field-tag">PickupDate</span>
+                    <span class="field-tag">ReturnDate</span>
+                    <span class="field-tag">RentPrice</span>
+                    <span class="field-tag">Status</span>
+                </div>
+
+                <div class="module-actions">
+                    <a href="/admin/rentals" class="action-btn primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                        Vào trang quản lý
+                    </a>
+                    <button class="action-btn ghost blue"
+                            onclick="showToast('📋 FR-ADMIN-03a: Xem danh sách giao dịch')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2"/>
+                            <path d="M16 2v4M8 2v4M3 10h18"/>
+                        </svg>
+                        Tất cả giao dịch
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── FR-ADMIN-04: Báo cáo thống kê (preview card) ── -->
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon-wrap purple">📊</div>
+                    <div class="module-meta">
+                        <div class="module-code">FR-ADMIN-04 · Báo cáo thống kê</div>
+                        <div class="module-title">Báo cáo thống kê giao dịch</div>
+                        <div class="module-desc">Admin nhập khoảng thời gian để lọc và xem báo cáo thống kê giao dịch
+                            thuê xe. Kết quả sắp xếp giảm dần theo ngày.
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="module-features">
+                    <li class="module-feature">
+                        <span class="feature-dot purple"></span>
+                        <span class="feature-code">Đầu vào</span>
+                        <span>StartDate và EndDate (bắt buộc; StartDate ≤ EndDate)</span>
+                    </li>
+                    <li class="module-feature">
+                        <span class="feature-dot purple"></span>
+                        <span class="feature-code">Đầu ra</span>
+                        <span>Danh sách giao dịch trong khoảng thời gian, sắp xếp giảm dần (theo PickupDate)</span>
+                    </li>
+                    <li class="module-feature">
+                        <span class="feature-dot purple"></span>
+                        <span class="feature-code">Ràng buộc</span>
+                        <span>StartDate phải nhỏ hơn hoặc bằng EndDate. Kết quả sắp xếp theo thứ tự giảm dần.</span>
+                    </li>
+                </ul>
+
+                <!-- Mini report form preview -->
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+                    <div class="report-field">
+                        <label>Từ ngày (StartDate)</label>
+                        <input type="date" class="report-field-input"/>
+                    </div>
+                    <div class="report-field">
+                        <label>Đến ngày (EndDate)</label>
+                        <input type="date" class="report-field-input"/>
+                    </div>
+                </div>
+
+                <div class="module-constraint"
+                     style="background:rgba(168,85,247,.06);border-color:rgba(168,85,247,.2);color:#d8b4fe;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 8v4m0 4h.01"/>
+                    </svg>
+                    Kết quả sắp xếp <strong>giảm dần</strong> theo PickupDate. StartDate phải ≤ EndDate.
+                </div>
+
+                <div class="module-actions">
+                    <a href="/admin/reports" class="action-btn primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                        Vào trang báo cáo
+                    </a>
+                    <button class="action-btn ghost purple" onclick="showToast('📊 FR-ADMIN-04: Xem báo cáo thống kê')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="20" x2="18" y2="10"/>
+                            <line x1="12" y1="20" x2="12" y2="4"/>
+                            <line x1="6" y1="20" x2="6" y2="14"/>
+                        </svg>
+                        Xem thống kê
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ── BOTTOM ── -->
+        <div class="bottom-grid">
+
+            <!-- Report quick access -->
+            <div class="report-card">
+                <div class="report-card-header">
+                    <div class="report-card-icon">📊</div>
+                    <div>
+                        <div class="report-card-title">Báo cáo nhanh</div>
+                        <div class="report-card-code">FR-ADMIN-04</div>
+                    </div>
+                </div>
+                <div class="report-desc">Nhập khoảng thời gian để lọc và xem danh sách giao dịch thuê xe, sắp xếp theo
+                    ngày giảm dần.
+                </div>
+                <div class="report-fields-grid">
+                    <div class="report-field">
+                        <label>Từ ngày</label>
+                        <input type="date" class="report-field-input" id="reportStart"/>
+                    </div>
+                    <div class="report-field">
+                        <label>Đến ngày</label>
+                        <input type="date" class="report-field-input" id="reportEnd"/>
+                    </div>
+                </div>
+                <div class="report-constraint">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 8v4m0 4h.01"/>
+                    </svg>
+                    StartDate ≤ EndDate. Kết quả sắp xếp giảm dần theo PickupDate.
+                </div>
+                <button class="action-btn primary" style="width:100%;justify-content:center;" onclick="handleReport()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                         style="width:15px;height:15px;">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                    Xem báo cáo
+                </button>
+            </div>
+
+            <!-- Shortcuts -->
+            <div class="shortcuts-card">
+                <div class="shortcuts-title">Truy cập nhanh</div>
+
+                <div class="shortcut-item" onclick="window.location.href='/admin/customers'">
+                    <div class="shortcut-icon amber">👤</div>
+                    <div class="shortcut-text">
+                        <strong>Danh sách khách hàng</strong>
+                        <span>FR-ADMIN-01a · Xem & tìm kiếm</span>
+                    </div>
+                    <svg class="shortcut-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </div>
+
+                <div class="shortcut-item" onclick="window.location.href='/admin/cars'">
+                    <div class="shortcut-icon green">🚗</div>
+                    <div class="shortcut-text">
+                        <strong>Danh sách xe ô tô</strong>
+                        <span>FR-ADMIN-02a · Lọc theo hãng / trạng thái</span>
+                    </div>
+                    <svg class="shortcut-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </div>
+
+                <div class="shortcut-item" onclick="window.location.href='/admin/rentals'">
+                    <div class="shortcut-icon blue">📋</div>
+                    <div class="shortcut-text">
+                        <strong>Toàn bộ giao dịch</strong>
+                        <span>FR-ADMIN-03a · Xem & cập nhật trạng thái</span>
+                    </div>
+                    <svg class="shortcut-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </div>
+
+                <div class="shortcut-item" onclick="window.location.href='/admin/reports'">
+                    <div class="shortcut-icon" style="background:rgba(168,85,247,.1);">📊</div>
+                    <div class="shortcut-text">
+                        <strong>Báo cáo thống kê</strong>
+                        <span>FR-ADMIN-04 · Lọc theo khoảng thời gian</span>
+                    </div>
+                    <svg class="shortcut-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </div>
+
+                <div class="shortcut-item" onclick="showToast('➕ FR-ADMIN-01c: Thêm khách hàng mới')">
+                    <div class="shortcut-icon red">⚠️</div>
+                    <div class="shortcut-text">
+                        <strong>Xóa xe có giao dịch</strong>
+                        <span>FR-ADMIN-02e · Chỉ đổi Status, không xóa DB</span>
+                    </div>
+                    <svg class="shortcut-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" style="
+  position:fixed; bottom:28px; left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--navy2); border:1px solid rgba(244,165,53,.3);
+  color:var(--white); padding:13px 22px; border-radius:12px;
+  font-size:14px; font-weight:500; z-index:999;
+  opacity:0; transition:all .3s; white-space:nowrap;
+  box-shadow:0 16px 40px rgba(0,0,0,.4);
+"></div>
+
+<script>
+    // Toast
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.style.opacity = '1';
+        t.style.transform = 'translateX(-50%) translateY(0)';
+        clearTimeout(window._t);
+        window._t = setTimeout(() => {
+            t.style.opacity = '0';
+            t.style.transform = 'translateX(-50%) translateY(20px)';
+        }, 2800);
+    }
+
+    // Báo cáo nhanh
+    const today = new Date();
+    const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    const fmt = d => d.toISOString().split('T')[0];
+    document.getElementById('reportStart').value = fmt(firstOfMonth);
+    document.getElementById('reportEnd').value = fmt(today);
+
+    function handleReport() {
+        const s = new Date(document.getElementById('reportStart').value);
+        const e = new Date(document.getElementById('reportEnd').value);
+        if (!document.getElementById('reportStart').value || !document.getElementById('reportEnd').value) {
+            showToast('⚠️ Vui lòng nhập đầy đủ khoảng thời gian!');
+            return;
+        }
+        if (s > e) {
+            showToast('⚠️ StartDate phải nhỏ hơn hoặc bằng EndDate!');
+            return;
+        }
+        showToast('📊 Đang lọc giao dịch từ ' + fmt(s) + ' đến ' + fmt(e) + '...');
+        setTimeout(() => {
+            window.location.href = '/admin/reports?start=' + fmt(s) + '&end=' + fmt(e);
+        }, 800);
+    }
+</script>
+</body>
+</html>

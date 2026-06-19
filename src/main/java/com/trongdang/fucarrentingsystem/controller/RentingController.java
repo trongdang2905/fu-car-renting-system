@@ -1,7 +1,7 @@
 package com.trongdang.fucarrentingsystem.controller;
 
-import com.trongdang.fucarrentingsystem.dto.RentingRequestDTO;
-import com.trongdang.fucarrentingsystem.dto.RentingResponseDTO;
+import com.trongdang.fucarrentingsystem.dto.request.RentingRequestDTO;
+import com.trongdang.fucarrentingsystem.dto.response.RentingResponseDTO;
 import com.trongdang.fucarrentingsystem.entity.Car;
 import com.trongdang.fucarrentingsystem.service.RentingService;
 import lombok.RequiredArgsConstructor;

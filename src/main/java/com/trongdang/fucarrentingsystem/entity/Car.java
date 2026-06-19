@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDate;
@@ -16,7 +17,7 @@ import java.util.Set;
 @Table(name = "car")
 @Getter
 @Setter
-public class Car {
+public class Car implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -40,9 +41,13 @@ public class Car {
     @Column(name = "import_date", nullable = false)
     private LocalDate importDate;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "producer_id", nullable = false)
     private CarProducer carProducer;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "car_type")
+    private CarType carType;
 
     @Column(name = "rent_price", nullable = false)
     private BigDecimal rentPrice;
@@ -51,12 +56,15 @@ public class Car {
     @Column(name = "status", nullable = false)
     private StatusCar statusCar;
 
-    @OneToMany(mappedBy = "car", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "car"
+            , fetch = FetchType.EAGER
+            , cascade = CascadeType.ALL
+            , orphanRemoval = true)
     private Set<Review> reviews;
 
     @OneToMany(
             mappedBy = "car",
-            fetch = FetchType.LAZY,
+            fetch = FetchType.EAGER,
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )

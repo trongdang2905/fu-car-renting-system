@@ -1,15 +1,14 @@
 package com.trongdang.fucarrentingsystem.controller;
 
-import com.trongdang.fucarrentingsystem.entity.Customer;
+import com.trongdang.fucarrentingsystem.dto.request.RegisterAccountRequestDTO;
+import com.trongdang.fucarrentingsystem.dto.response.RegisterAccountResponseDTO;
 import com.trongdang.fucarrentingsystem.service.AuthService;
-import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-
-import java.security.Principal;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @Controller
 @RequiredArgsConstructor
@@ -21,4 +20,18 @@ public class AuthController {
     public String login() {
         return "login";
     }
+
+    @GetMapping("/register")
+    public String register() {
+        return "register";
+    }
+
+    @PostMapping("/register")
+    public String register(@ModelAttribute RegisterAccountRequestDTO dto, Model model) {
+        RegisterAccountResponseDTO registerAccountResponseDTO = authService.registerAccount(dto);
+        model.addAttribute("registerAccountResponseDTO", registerAccountResponseDTO);
+        return "register";
+    }
+
+
 }
