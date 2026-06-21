@@ -1,7 +1,9 @@
 package com.trongdang.fucarrentingsystem.service;
 
-import com.trongdang.fucarrentingsystem.dto.request.RegisterAccountRequestDTO;
-import com.trongdang.fucarrentingsystem.dto.response.RegisterAccountResponseDTO;
+import com.trongdang.fucarrentingsystem.dto.request.RegisterAccountRequest;
+import com.trongdang.fucarrentingsystem.dto.request.UpdateAccountRequest;
+import com.trongdang.fucarrentingsystem.dto.response.RegisterAccountResponse;
+import com.trongdang.fucarrentingsystem.dto.response.UpdateAccountResponse;
 import com.trongdang.fucarrentingsystem.entity.Account;
 import com.trongdang.fucarrentingsystem.entity.Customer;
 import com.trongdang.fucarrentingsystem.entity.Role;
@@ -9,6 +11,7 @@ import com.trongdang.fucarrentingsystem.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -22,9 +25,10 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public RegisterAccountResponseDTO registerAccount(RegisterAccountRequestDTO dto) {
+    @Transactional
+    public RegisterAccountResponse registerAccount(RegisterAccountRequest dto) {
         if (customerRepository.checkCustomerByEmail(dto.getEmail())) {
-            return new RegisterAccountResponseDTO("Account already exists!");
+            return new RegisterAccountResponse(false, "Account already exists!");
         }
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         String encodedPassword = passwordEncoder.encode(dto.getPassword());
@@ -43,6 +47,28 @@ public class AuthServiceImpl implements AuthService {
                 .account(account)
                 .build();
         customerRepository.save(customer);
-        return new RegisterAccountResponseDTO("Account registered successfully!");
+        return new RegisterAccountResponse(true, "Account registered successfully!");
+    }
+
+    @Override
+    @Transactional
+    public UpdateAccountResponse updateAccount(UpdateAccountRequest updateAccountRequest) {
+        Customer customer = customerRepository.findByEmail(updateAccountRequest.getEmail());
+        customer.setCustomerName(updateAccountRequest.getCustomerName());
+        customer.setMobile(updateAccountRequest.getPhone());
+        customer.setBirthday(updateAccountRequest.getDateOfBirth());
+        customer.setIdentityCard(updateAccountRequest.getIdCardNumber());
+        customer.setLicenseNumber(updateAccountRequest.getLicenseNumber());
+        customer.setLicenseDate(updateAccountRequest.getLicenseIssueDate());
+        customerRepository.save(customer);
+        return new UpdateAccountResponse(true, "Account updated successfully!");
+    }
+
+    @Override
+    @Transactional
+    public void deleteCustomer(String email) {
+        Customer customer = customerRepository.findByEmail(email);
+        customer.setActive(false);
+        customerRepository.save(customer);
     }
 }

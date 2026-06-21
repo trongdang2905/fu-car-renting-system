@@ -371,20 +371,20 @@
 
     <!-- ══════ THÔNG BÁO TỪ SERVER (thymeleaf) ══════ -->
     <!-- successMessage / errorMessage: set bằng RedirectAttributes.addFlashAttribute() ở controller -->
-    <div th:if="${registerAccountResponseDTO!=null && registerAccountResponseDTO.toString().equals('Account registered successfully!')}" class="alert-box alert-success">
+    <div th:if="${registerAccountResponse!=null && registerAccountResponse.toString().equals('Account registered successfully!')}" class="alert-box alert-success">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
         <polyline points="22 4 12 14.01 9 11.01"/>
       </svg>
-      <span class="alert-text" th:text="${registerAccountResponseDTO}">Đăng ký thành công! Vui lòng đăng nhập để tiếp tục.</span>
+      <span class="alert-text" th:text="${registerAccountResponse}">Đăng ký thành công! Vui lòng đăng nhập để tiếp tục.</span>
       <button type="button" class="alert-close" onclick="this.parentElement.remove()">✕</button>
     </div>
 
-    <div th:if="${registerAccountResponseDTO!=null && registerAccountResponseDTO.toString().equals('Account already exists!')}" class="alert-box alert-error">
+    <div th:if="${registerAccountResponse!=null && registerAccountResponse.toString().equals('Account already exists!')}" class="alert-box alert-error">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
       </svg>
-      <span class="alert-text" th:text="${registerAccountResponseDTO}">Email đã tồn tại trong hệ thống, vui lòng dùng email khác!</span>
+      <span class="alert-text" th:text="${registerAccountResponse}">Email đã tồn tại trong hệ thống, vui lòng dùng email khác!</span>
       <button type="button" class="alert-close" onclick="this.parentElement.remove()">✕</button>
     </div>
 

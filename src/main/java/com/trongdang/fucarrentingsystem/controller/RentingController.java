@@ -1,7 +1,7 @@
 package com.trongdang.fucarrentingsystem.controller;
 
-import com.trongdang.fucarrentingsystem.dto.request.RentingRequestDTO;
-import com.trongdang.fucarrentingsystem.dto.response.RentingResponseDTO;
+import com.trongdang.fucarrentingsystem.dto.request.RentingRequest;
+import com.trongdang.fucarrentingsystem.dto.response.RentingResponse;
 import com.trongdang.fucarrentingsystem.entity.Car;
 import com.trongdang.fucarrentingsystem.service.RentingService;
 import lombok.RequiredArgsConstructor;
@@ -28,9 +28,9 @@ public class RentingController {
 
     @PostMapping("/create")
     @PreAuthorize("hasRole('CUSTOMER')")
-    public String createBooking(@ModelAttribute RentingRequestDTO rentingRequestDTO, Model model) {
-        RentingResponseDTO res = rentingService.createCarRental(rentingRequestDTO);
-        Car car = rentingService.getCarById(rentingRequestDTO.getCarId());
+    public String createBooking(@ModelAttribute RentingRequest rentingRequest, Model model) {
+        RentingResponse res = rentingService.createCarRental(rentingRequest);
+        Car car = rentingService.getCarById(rentingRequest.getCarId());
         System.out.println(res);
         model.addAttribute("rentingResponseDTO", res);
         model.addAttribute("car", car);

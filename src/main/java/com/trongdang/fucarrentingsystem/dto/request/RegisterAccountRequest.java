@@ -11,7 +11,7 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class RegisterAccountRequestDTO {
+public class RegisterAccountRequest {
     private String customerName;
     private String phone;
     private LocalDate dateOfBirth;

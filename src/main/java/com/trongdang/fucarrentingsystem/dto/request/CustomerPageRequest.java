@@ -1,6 +1,6 @@
 package com.trongdang.fucarrentingsystem.dto.request;
 
 
-public class CustomerPageRequestDTO {
+public class CustomerPageRequest {
     private Long page;
 }

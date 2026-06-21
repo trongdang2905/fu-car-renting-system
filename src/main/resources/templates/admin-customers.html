@@ -1013,6 +1013,101 @@
                 align-items: stretch;
             }
         }
+
+        /* ─── ALERT BANNER ──────────────────────────── */
+        .alert-banner {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            animation: slideDown .3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: rgba(34, 197, 94, .08);
+            border: 1px solid rgba(34, 197, 94, .25);
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, .08);
+            border: 1px solid rgba(239, 68, 68, .25);
+        }
+
+        .alert-icon {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            margin-top: 1px;
+        }
+
+        .alert-success .alert-icon {
+            color: var(--green);
+        }
+
+        .alert-error .alert-icon {
+            color: var(--red);
+        }
+
+        .alert-icon svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .alert-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .alert-body strong {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .alert-success .alert-body strong {
+            color: #4ade80;
+        }
+
+        .alert-error .alert-body strong {
+            color: #f87171;
+        }
+
+        .alert-body span {
+            font-size: 13px;
+            color: var(--light);
+            line-height: 1.5;
+        }
+
+        .alert-close {
+            flex-shrink: 0;
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 2px 4px;
+            border-radius: 6px;
+            line-height: 1;
+            transition: color .2s;
+        }
+
+        .alert-close:hover {
+            color: var(--white);
+        }
     </style>
 </head>
 <body>
@@ -1157,6 +1252,29 @@
 
     <!-- Content -->
     <div class="content">
+        <!-- ── THÔNG BÁO KẾT QUẢ TỪ SERVER ── -->
+        <div th:if="${response != null}"
+             th:classappend="${response.success} ? 'alert-success' : 'alert-error'"
+             class="alert-banner" id="alertBanner">
+            <div class="alert-icon">
+                <svg th:if="${response.success}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.5">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+                <svg th:unless="${response.success}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.5">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+            </div>
+            <div class="alert-body">
+                <strong th:text="${response.success} ? 'Thành công!' : 'Có lỗi xảy ra!'">Thành công!</strong>
+                <span th:text="${response.status}">Nội dung thông báo</span>
+            </div>
+            <button class="alert-close" onclick="this.parentElement.remove()">✕</button>
+        </div>
 
         <!-- Page head -->
         <div class="page-head">
@@ -1211,7 +1329,7 @@
                 </thead>
                 <tbody id="customerTableBody">
                 <!-- Row 1 -->
-                <tr data-page="1" data-name="nguyễn văn minh" th:each="customer:${customers}">
+                <tr data-page="1" data-name="nguyễn văn minh" th:each="customer:${session.customers}">
                     <td><span class="id-tag" th:text="${customer.id}">#001</span></td>
                     <td>
                         <div class="cust-cell">
@@ -1253,7 +1371,7 @@
                                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                             </svg>
                         </button>
-                        <button class="row-btn delete" onclick="openDeleteModal('Nguyễn Văn Minh')">
+                        <button class="row-btn delete" th:data-email="${customer.email}" onclick="openDeleteModal(this.dataset.email)">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polyline points="3 6 5 6 21 6"/>
                                 <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
@@ -1276,38 +1394,38 @@
         -->
         <div class="pagination-wrap">
             <div class="pagination-info">
-                Tổng: <strong th:text="${size}">10</strong> khách hàng
+                Tổng: <strong th:text="${session.size}">10</strong> khách hàng
             </div>
 
             <div style="display:flex; align-items:center; gap:14px;">
                 <div class="pagination" id="paginationControls">
 
                     <!-- Nút prev -->
-                    <a th:href="@{/admin/customers(cursor=${currentCursor - 1})}"
+                    <a th:href="@{/admin/customers(cursor=${session.currentCursor - 1})}"
                        class="page-btn"
-                       th:classappend="${currentCursor <= 1} ? ' disabled' : ''"
-                       th:style="${currentCursor <= 1} ? 'pointer-events:none;opacity:.35;' : ''">
+                       th:classappend="${session.currentCursor <= 1} ? ' disabled' : ''"
+                       th:style="${session.currentCursor <= 1} ? 'pointer-events:none;opacity:.35;' : ''">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                             <path d="M15 18l-6-6 6-6"/>
                         </svg>
                     </a>
 
                     <!-- Số trang sinh từ size -->
-                    <th:block th:with="pageSize=10, totalPages=${(size + pageSize - 1) / pageSize}">
+                    <th:block th:with="pageSize=10, totalPages=${(session.size + pageSize - 1) / pageSize}">
                         <a th:each="i : ${#numbers.sequence(1, totalPages)}"
                            th:href="@{/admin/customers(cursor=${i})}"
                            th:text="${i}"
                            class="page-btn"
-                           th:classappend="${i == currentCursor} ? ' active' : ''">
+                           th:classappend="${i == session.currentCursor} ? ' active' : ''">
                         </a>
                     </th:block>
 
                     <!-- Nút next -->
-                    <th:block th:with="pageSize=10, totalPages=${(size + pageSize - 1) / pageSize}">
-                        <a th:href="@{/admin/customers(cursor=${currentCursor + 1})}"
+                    <th:block th:with="pageSize=10, totalPages=${(session.size + pageSize - 1) / pageSize}">
+                        <a th:href="@{/admin/customers(cursor=${session.currentCursor + 1})}"
                            class="page-btn"
-                           th:classappend="${currentCursor >= totalPages} ? ' disabled' : ''"
-                           th:style="${currentCursor >= totalPages} ? 'pointer-events:none;opacity:.35;' : ''">
+                           th:classappend="${session.currentCursor >= totalPages} ? ' disabled' : ''"
+                           th:style="${session.currentCursor >= totalPages} ? 'pointer-events:none;opacity:.35;' : ''">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                 <path d="M9 18l6-6-6-6"/>
                             </svg>
@@ -1330,13 +1448,15 @@
         </div>
         <div class="modal-body">
             <form id="customerForm" action="/admin/register" method="post">
+                <!-- Thêm input hidden để phân biệt Add / Edit -->
+                <input type="hidden" id="f_id" name="customerId" value=""/>
                 <div class="form-grid">
                     <div class="form-field full">
                         <label>Họ và tên<span class="req">*</span></label>
                         <input type="text" class="form-input" id="f_name" name="customerName" placeholder="Nguyễn Văn A"
                                required/>
                     </div>
-                    <div class="form-field">
+                    <div class="form-field" id="f_email_field">
                         <label>Số điện thoại<span class="req">*</span></label>
                         <input type="tel" class="form-input" id="f_mobile" name="phone" placeholder="0901234567"
                                required/>
@@ -1364,11 +1484,11 @@
                         <label>Ngày cấp GPLX<span class="req">*</span></label>
                         <input type="date" class="form-input" id="f_licenseDate" name="licenseIssueDate" required/>
                     </div>
-                    <div class="form-field full">
-                        <label>Mật khẩu<span class="req">*</span></label>
-                        <input type="password" class="form-input" id="f_password" name="password" placeholder="••••••••"
-                               required/>
-                    </div>
+                    <!--                    <div class="form-field full">-->
+                    <!--                        <label>Mật khẩu<span class="req">*</span></label>-->
+                    <!--                        <input type="password" class="form-input" id="f_password" name="password" placeholder="••••••••"-->
+                    <!--                               required/>-->
+                    <!--                    </div>-->
                 </div>
             </form>
         </div>
@@ -1482,52 +1602,52 @@
           vì lúc đó phân trang là server-side, không cần JS nữa.
        ════════════════════════════════════════════════════════ */
 
-    let currentPage = 1;
-    let pageSize = 5;
-    const totalPages = 3;
-    const totalRecords = 10;
-
-    function pageGoto(page) {
-        if (page < 1 || page > totalPages) return;
-        currentPage = page;
-
-        // Ẩn/hiện rows theo data-page
-        document.querySelectorAll('#customerTableBody tr').forEach(row => {
-            row.style.display = (row.dataset.page === String(page)) ? '' : 'none';
-        });
-
-        // Update active button
-        document.querySelectorAll('.pagination .page-btn').forEach(btn => {
-            btn.classList.remove('active');
-        });
-        const buttons = document.querySelectorAll('.pagination .page-btn');
-        // buttons[0] = prev, buttons[last] = next, middle ones = page numbers
-        for (let i = 1; i < buttons.length - 1; i++) {
-            if (buttons[i].textContent.trim() === String(page)) {
-                buttons[i].classList.add('active');
-            }
-        }
-
-        document.getElementById('prevBtn').disabled = (page === 1);
-        document.getElementById('nextBtn').disabled = (page === totalPages);
-
-        // Update range info (hardcoded demo logic for 5+5+2 split)
-        const ranges = {1: [1, 5], 2: [6, 10], 3: [11, 10]};
-        const visibleCount = document.querySelectorAll(`#customerTableBody tr[data-page="${page}"]`).length;
-        const start = (page - 1) * pageSize + 1;
-        const end = Math.min(start + visibleCount - 1, totalRecords);
-        document.getElementById('rangeStart').textContent = start;
-        document.getElementById('rangeEnd').textContent = end;
-        document.getElementById('rangeTotal').textContent = totalRecords;
-    }
-
-    function changePageSize() {
-        pageSize = parseInt(document.getElementById('pageSizeSelect').value);
-        showToast('ℹ️ Đổi số dòng/trang cần kết nối lại dữ liệu từ server (demo hiện tại cố định 5+5+2)');
-    }
-
-    // Init: hiện trang 1
-    pageGoto(1);
+    // let currentPage = 1;
+    // let pageSize = 5;
+    // const totalPages = 3;
+    // const totalRecords = 10;
+    //
+    // function pageGoto(page) {
+    //     if (page < 1 || page > totalPages) return;
+    //     currentPage = page;
+    //
+    //     // Ẩn/hiện rows theo data-page
+    //     document.querySelectorAll('#customerTableBody tr').forEach(row => {
+    //         row.style.display = (row.dataset.page === String(page)) ? '' : 'none';
+    //     });
+    //
+    //     // Update active button
+    //     document.querySelectorAll('.pagination .page-btn').forEach(btn => {
+    //         btn.classList.remove('active');
+    //     });
+    //     const buttons = document.querySelectorAll('.pagination .page-btn');
+    //     // buttons[0] = prev, buttons[last] = next, middle ones = page numbers
+    //     for (let i = 1; i < buttons.length - 1; i++) {
+    //         if (buttons[i].textContent.trim() === String(page)) {
+    //             buttons[i].classList.add('active');
+    //         }
+    //     }
+    //
+    //     document.getElementById('prevBtn').disabled = (page === 1);
+    //     document.getElementById('nextBtn').disabled = (page === totalPages);
+    //
+    //     // Update range info (hardcoded demo logic for 5+5+2 split)
+    //     const ranges = {1: [1, 5], 2: [6, 10], 3: [11, 10]};
+    //     const visibleCount = document.querySelectorAll(`#customerTableBody tr[data-page="${page}"]`).length;
+    //     const start = (page - 1) * pageSize + 1;
+    //     const end = Math.min(start + visibleCount - 1, totalRecords);
+    //     document.getElementById('rangeStart').textContent = start;
+    //     document.getElementById('rangeEnd').textContent = end;
+    //     document.getElementById('rangeTotal').textContent = totalRecords;
+    // }
+    //
+    // function changePageSize() {
+    //     pageSize = parseInt(document.getElementById('pageSizeSelect').value);
+    //     showToast('ℹ️ Đổi số dòng/trang cần kết nối lại dữ liệu từ server (demo hiện tại cố định 5+5+2)');
+    // }
+    //
+    // // Init: hiện trang 1
+    // pageGoto(1);
 
     /* ════════════════════════════════════════════════════════
        SEARCH & SORT (client-side demo trên data hardcode)
@@ -1577,14 +1697,32 @@
     function openAddModal() {
         document.getElementById('modalTitle').textContent = 'Thêm khách hàng mới';
         document.getElementById('customerForm').reset();
+        document.getElementById('f_id').value = '';
+        document.getElementById('customerForm').action = '/admin/customers/create';
+
+        // Email cho phép nhập khi thêm mới
+        const emailInput = document.getElementById('f_email');
+        emailInput.readOnly = false;
+        emailInput.style.opacity = '1';
+        emailInput.style.cursor = 'text';
+
         document.getElementById('customerModal').classList.add('open');
     }
 
-    function openEditModal(name, mobile, email) {
+    function openEditModal(name, phone, email) {
         document.getElementById('modalTitle').textContent = 'Cập nhật thông tin khách hàng';
+        document.getElementById('customerForm').reset();
         document.getElementById('f_name').value = name;
-        document.getElementById('f_mobile').value = mobile;
+        document.getElementById('f_mobile').value = phone;
         document.getElementById('f_email').value = email;
+        document.getElementById('customerForm').action = '/admin/customers/update';
+
+        // Email chỉ đọc khi cập nhật
+        const emailInput = document.getElementById('f_email');
+        emailInput.readOnly = true;
+        emailInput.style.opacity = '0.5';
+        emailInput.style.cursor = 'not-allowed';
+
         document.getElementById('customerModal').classList.add('open');
     }
 
@@ -1611,9 +1749,8 @@
             return;
         }
 
-        showToast('✅ Đã lưu thông tin khách hàng: ' + name);
-        closeModal();
-        // TODO: submit form thực tế tới /admin/customers/save (POST)
+        // Submit form thật
+        document.getElementById('customerForm').submit();
     }
 
     /* ════════════════════════════════════════════════════════
@@ -1625,6 +1762,7 @@
         pendingDeleteName = name;
         document.getElementById('deleteName').textContent = name;
         document.getElementById('deleteModal').classList.add('open');
+
     }
 
     function closeDeleteModal() {
@@ -1634,8 +1772,7 @@
 
     function confirmDelete() {
         showToast('🗑️ Đã xóa khách hàng: ' + pendingDeleteName);
-        closeDeleteModal();
-        // TODO: gọi DELETE /admin/customers/{id} thực tế rồi reload bảng
+        window.location.href = '/admin/customers/delete?email=' + pendingDeleteName;
     }
 
     /* ════════════════════════════════════════════════════════

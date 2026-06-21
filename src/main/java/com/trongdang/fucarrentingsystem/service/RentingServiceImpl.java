@@ -1,7 +1,7 @@
 package com.trongdang.fucarrentingsystem.service;
 
-import com.trongdang.fucarrentingsystem.dto.request.RentingRequestDTO;
-import com.trongdang.fucarrentingsystem.dto.response.RentingResponseDTO;
+import com.trongdang.fucarrentingsystem.dto.request.RentingRequest;
+import com.trongdang.fucarrentingsystem.dto.response.RentingResponse;
 import com.trongdang.fucarrentingsystem.entity.Car;
 import com.trongdang.fucarrentingsystem.entity.CarRental;
 import com.trongdang.fucarrentingsystem.entity.Customer;
@@ -25,28 +25,28 @@ public class RentingServiceImpl implements RentingService {
     private final CarRepository carRepository;
 
     @Override
-    public RentingResponseDTO createCarRental(RentingRequestDTO rentingRequestDTO) {
+    public RentingResponse createCarRental(RentingRequest rentingRequest) {
 
         //Check start Date was past?
         LocalDate now = LocalDate.now();
-        if (rentingRequestDTO.getStartDate().isBefore(now)) {
-            return new RentingResponseDTO("Start Date Not Valid!");
+        if (rentingRequest.getStartDate().isBefore(now)) {
+            return new RentingResponse("Start Date Not Valid!");
         }
-        Customer customer = customerRepository.findById(rentingRequestDTO.getCustomerId())
+        Customer customer = customerRepository.findById(rentingRequest.getCustomerId())
                 .orElseThrow(() -> new RuntimeException("Customer Not Found!"));
-        Car car = carRepository.findById(rentingRequestDTO.getCarId())
+        Car car = carRepository.findById(rentingRequest.getCarId())
                 .orElseThrow(() -> new RuntimeException("Car Not Found!"));
-        int rentingDate = rentingRequestDTO.getEndDate().getDayOfYear() - rentingRequestDTO.getStartDate().getDayOfYear();
+        int rentingDate = rentingRequest.getEndDate().getDayOfYear() - rentingRequest.getStartDate().getDayOfYear();
         CarRental carRental = new CarRental().builder()
                 .car(car)
-                .pickupDate(rentingRequestDTO.getStartDate())
+                .pickupDate(rentingRequest.getStartDate())
                 .customer(customer)
-                .returnDate(rentingRequestDTO.getEndDate())
+                .returnDate(rentingRequest.getEndDate())
                 .statusRental(StatusRental.CONFIRMED)
                 .rentPrice(car.getRentPrice().multiply(BigDecimal.valueOf(rentingDate)))
                 .build();
         carRentingRepository.save(carRental);
-        return new RentingResponseDTO("Car Rental Created!");
+        return new RentingResponse("Car Rental Created!");
     }
 
     @Override

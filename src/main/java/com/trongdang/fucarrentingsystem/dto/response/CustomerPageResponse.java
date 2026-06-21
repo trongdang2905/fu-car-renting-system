@@ -9,9 +9,9 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class CustomerPageResponseDTO implements Comparable<CustomerPageResponseDTO> {
+public class CustomerPageResponse implements Comparable<CustomerPageResponse> {
     @Override
-    public int compareTo(CustomerPageResponseDTO o) {
+    public int compareTo(CustomerPageResponse o) {
         return this.getId().compareTo(o.getId());
     }
 

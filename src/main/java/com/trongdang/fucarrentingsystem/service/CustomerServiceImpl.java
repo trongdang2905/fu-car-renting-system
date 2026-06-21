@@ -1,6 +1,6 @@
 package com.trongdang.fucarrentingsystem.service;
 
-import com.trongdang.fucarrentingsystem.dto.response.CustomerPageResponseDTO;
+import com.trongdang.fucarrentingsystem.dto.response.CustomerPageResponse;
 import com.trongdang.fucarrentingsystem.entity.Customer;
 import com.trongdang.fucarrentingsystem.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 
 
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,7 +26,7 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public List<CustomerPageResponseDTO> getCustomersByCursor(Long id) {
+    public List<CustomerPageResponse> getCustomersByCursor(Long id) {
         Pageable pageable = PageRequest.of(0, 10);
 
         long size = customerRepository.count();
@@ -38,9 +37,9 @@ public class CustomerServiceImpl implements CustomerService {
             pageable = PageRequest.of(0, pageSize);
         }
 
-        List<CustomerPageResponseDTO> customers = customerRepository.findListCustomerPageByCursor(id * 10 + 1, pageable)
+        List<CustomerPageResponse> customers = customerRepository.findListCustomerPageByCursor(id * 10 + 1, pageable)
                 .stream()
-                .map(customer -> CustomerPageResponseDTO.builder()
+                .map(customer -> CustomerPageResponse.builder()
                         .id(customer.getCustomerId())
                         .name(customer.getCustomerName())
                         .identityCard(customer.getIdentityCard())
