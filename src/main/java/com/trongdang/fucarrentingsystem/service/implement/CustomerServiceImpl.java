@@ -1,8 +1,9 @@
-package com.trongdang.fucarrentingsystem.service;
+package com.trongdang.fucarrentingsystem.service.implement;
 
 import com.trongdang.fucarrentingsystem.dto.response.CustomerPageResponse;
 import com.trongdang.fucarrentingsystem.entity.Customer;
 import com.trongdang.fucarrentingsystem.repository.CustomerRepository;
+import com.trongdang.fucarrentingsystem.service.CustomerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
@@ -29,7 +30,7 @@ public class CustomerServiceImpl implements CustomerService {
     public List<CustomerPageResponse> getCustomersByCursor(Long id) {
         Pageable pageable = PageRequest.of(0, 10);
 
-        long size = customerRepository.count();
+        long size = customerRepository.getNumberOfCustomer();
 
         long totalPages = (long) Math.ceil((double) size / 10);
         int pageSize = (int) size - (id.intValue() - 1) * 10;

@@ -1,8 +1,9 @@
-package com.trongdang.fucarrentingsystem.service;
+package com.trongdang.fucarrentingsystem.service.implement;
 
 import com.trongdang.fucarrentingsystem.repository.CarRentingRepository;
 import com.trongdang.fucarrentingsystem.repository.CarRepository;
 import com.trongdang.fucarrentingsystem.repository.CustomerRepository;
+import com.trongdang.fucarrentingsystem.service.AdminDashboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

@@ -1,8 +1,7 @@
 package com.trongdang.fucarrentingsystem.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -17,7 +16,10 @@ import java.util.Set;
 @Table(name = "car")
 @Getter
 @Setter
-public class Car implements Serializable {
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Car implements Serializable, Comparable<Car> {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -41,7 +43,7 @@ public class Car implements Serializable {
     @Column(name = "import_date", nullable = false)
     private LocalDate importDate;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "producer_id", nullable = false)
     private CarProducer carProducer;
 
@@ -86,5 +88,10 @@ public class Car implements Serializable {
         formatter.setMinimumFractionDigits(0);
         formatter.setMaximumFractionDigits(0);
         return formatter.format(rentPrice) + " VNĐ";
+    }
+
+    @Override
+    public int compareTo(Car o) {
+        return this.getCarId().compareTo(o.getCarId());
     }
 }

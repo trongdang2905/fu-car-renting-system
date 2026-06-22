@@ -25,4 +25,12 @@ public interface CarRentingRepository extends JpaRepository<CarRental, Long> {
     BigDecimal getTotalRevenueInMonth(
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate);
+
+    @Query("""
+                select (count (c) >0 )
+                from CarRental c 
+                where c.car.carId = :id 
+            
+            """)
+    boolean checkCarRentalByCarId(@Param("id") Long carId);
 }

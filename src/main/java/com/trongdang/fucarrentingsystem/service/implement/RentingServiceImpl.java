@@ -1,4 +1,4 @@
-package com.trongdang.fucarrentingsystem.service;
+package com.trongdang.fucarrentingsystem.service.implement;
 
 import com.trongdang.fucarrentingsystem.dto.request.RentingRequest;
 import com.trongdang.fucarrentingsystem.dto.response.RentingResponse;
@@ -9,6 +9,7 @@ import com.trongdang.fucarrentingsystem.entity.StatusRental;
 import com.trongdang.fucarrentingsystem.repository.CarRentingRepository;
 import com.trongdang.fucarrentingsystem.repository.CarRepository;
 import com.trongdang.fucarrentingsystem.repository.CustomerRepository;
+import com.trongdang.fucarrentingsystem.service.RentingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

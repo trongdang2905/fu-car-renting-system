@@ -40,6 +40,7 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
     @Query("""
             select count(c)
             from Customer c
+            where c.isActive = true 
             """)
     long getNumberOfCustomer();
 
