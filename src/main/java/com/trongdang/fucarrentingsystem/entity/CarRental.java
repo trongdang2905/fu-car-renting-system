@@ -6,6 +6,7 @@ import lombok.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(name = "car_rental")
@@ -40,5 +41,13 @@ public class CarRental implements Serializable {
     @Enumerated(EnumType.STRING)
     @Column(name = "status_rental", nullable = false)
     private StatusRental statusRental;
+
+    public long getRentalDays() {
+        if (pickupDate == null || returnDate == null) {
+            return 0;
+        }
+
+        return ChronoUnit.DAYS.between(pickupDate, returnDate);
+    }
 
 }

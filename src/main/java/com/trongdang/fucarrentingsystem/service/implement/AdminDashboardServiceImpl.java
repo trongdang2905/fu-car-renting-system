@@ -29,7 +29,7 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
         map.put("numberOfCars", BigDecimal.valueOf(carRepository.getNumberOfCars()));
         map.put("numberOfCustomers", BigDecimal.valueOf(customerRepository.getNumberOfCustomer()));
         map.put("numberOfTransactions", BigDecimal.valueOf(carRentingRepository.getNumberOfTransactions()));
-        map.put("totalRevenue", carRentingRepository.getTotalRevenueInMonth(startDate, endDate));
+        map.put("totalRevenue", carRentingRepository.getTotalRevenue(startDate, endDate));
         return map;
     }
 }

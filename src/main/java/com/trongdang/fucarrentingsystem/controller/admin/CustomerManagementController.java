@@ -25,7 +25,7 @@ public class CustomerManagementController {
     private final AuthService authService;
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/")
+    @GetMapping("")
     public String getCustomer(@RequestParam(defaultValue = "1") Long cursor, Model model, HttpSession session) {
         long size = customerService.countCustomers();
         session.setAttribute("size", size);
