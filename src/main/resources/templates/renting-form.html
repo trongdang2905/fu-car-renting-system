@@ -1079,12 +1079,9 @@
 
         <div class="section-divider"><h3>Thông tin đặt thuê</h3></div>
 
-        <!-- Form gửi lên RentingRequestDTO: customerId, carId, startDate, endDate -->
+        <!-- Form gửi lên RentingRequestDTO: carId, startDate, endDate (customer lấy từ tài khoản đang đăng nhập) -->
         <form th:action="@{/rentals/create}" method="post" id="bookingForm">
             <!-- <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/> -->
-
-            <!-- customerId: thường lấy từ session.customer.customerId, hardcode tạm = 1 -->
-            <input type="hidden" name="customerId" id="customerId" th:value="${session.customer.getCustomerId()}"/>
 
             <!-- carId: thường lấy từ ${car.carId}, hardcode tạm = 1 -->
             <input type="hidden" name="carId" id="carId" value="1" th:value="${car.carId}"/>

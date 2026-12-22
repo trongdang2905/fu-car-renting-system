@@ -24,6 +24,7 @@ Car rental web application. Customers browse cars and book rentals; administrato
 
 **Technical**
 - Role-based access control with Spring Security
+- Bookings are always tied to the signed-in customer; accounts created by an admin get a random temporary password
 - Redis caching for car details
 - Layered architecture with service interfaces and implementations
 - CI on GitHub Actions runs the full test suite on every push and pull request
@@ -90,3 +91,4 @@ Tests use an in-memory H2 database, so no SQL Server or Redis is needed. They co
 - `RentingServiceImplTest`: rental price, date validation and double-booking checks
 - `CarRentingRepositoryTest`: the date-overlap query against a real database, including back-to-back and cancelled rentals
 - `CarServiceImplTest`: Redis cache hits, misses and eviction, and soft delete rules
+- `SecurityFixesTest`: bookings always use the signed-in customer; admin-created accounts get a random password

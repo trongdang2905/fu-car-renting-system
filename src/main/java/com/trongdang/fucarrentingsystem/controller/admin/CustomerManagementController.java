@@ -7,6 +7,7 @@ import com.trongdang.fucarrentingsystem.dto.response.RegisterAccountResponse;
 import com.trongdang.fucarrentingsystem.dto.response.UpdateAccountResponse;
 import com.trongdang.fucarrentingsystem.service.AuthService;
 import com.trongdang.fucarrentingsystem.service.CustomerService;
+import com.trongdang.fucarrentingsystem.util.TemporaryPasswordGenerator;
 import jakarta.servlet.http.HttpSession;
 import lombok.AllArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,8 +39,15 @@ public class CustomerManagementController {
     @PostMapping("/create")
     @PreAuthorize("hasRole('ADMIN')")
     public String adminRegisterCustomer(@ModelAttribute RegisterAccountRequest dto, Model model) {
-        dto.setPassword(dto.getPhone());
+        // The phone number is not secret, so it must not be the password. Generate one and
+        // show it to the admin once so they can hand it to the customer.
+        String temporaryPassword = TemporaryPasswordGenerator.generate();
+        dto.setPassword(temporaryPassword);
         RegisterAccountResponse response = authService.registerAccount(dto);
+        if (response.isSuccess()) {
+            response.setStatus(response.getStatus()
+                    + " Temporary password: " + temporaryPassword + " (shown only once, give it to the customer).");
+        }
         model.addAttribute("response", response);
         return "admin-customers";
     }
