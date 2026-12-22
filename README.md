@@ -24,7 +24,7 @@ Car rental web application. Customers browse cars and book rentals; administrato
 
 **Technical**
 - Role-based access control with Spring Security
-- Bookings are always tied to the signed-in customer; accounts created by an admin get a random temporary password
+- Bookings are always tied to the signed-in customer; accounts created by an admin get a random temporary password; deleted (deactivated) customers can no longer sign in
 - Redis caching for car details
 - Layered architecture with service interfaces and implementations
 - CI on GitHub Actions runs the full test suite on every push and pull request
@@ -80,6 +80,16 @@ com.trongdang.fucarrentingsystem
    ```
    Open http://localhost:8080. Tables are created automatically on first start.
 
+### Upgrading an existing database
+
+Before this fix, every customer was saved with `is_active = 0` because Lombok's `@Builder` ignored the field's default value. Login now rejects inactive customers, so run this once on an existing database:
+
+```sql
+UPDATE customer SET is_active = 1;
+```
+
+This should be safe: the admin customer list only showed active customers, so nobody could have deleted a customer from the admin page.
+
 ## Testing
 
 ```bash
@@ -91,4 +101,4 @@ Tests use an in-memory H2 database, so no SQL Server or Redis is needed. They co
 - `RentingServiceImplTest`: rental price, date validation and double-booking checks
 - `CarRentingRepositoryTest`: the date-overlap query against a real database, including back-to-back and cancelled rentals
 - `CarServiceImplTest`: Redis cache hits, misses and eviction, and soft delete rules
-- `SecurityFixesTest`: bookings always use the signed-in customer; admin-created accounts get a random password
+- `SecurityFixesTest`: bookings always use the signed-in customer; admin-created accounts get a random password; new customers start active and deactivated ones cannot sign in

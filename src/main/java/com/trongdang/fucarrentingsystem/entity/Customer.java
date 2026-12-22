@@ -52,7 +52,13 @@ public class Customer implements Serializable {
     private Set<CarRental> carRentals;
 
     @Column(name = "is_active")
+    @Builder.Default // without this, Customer.builder() saved every new customer as inactive
     private boolean isActive = true;
+
+    // Lombok does not generate isActive() because getActive() (active rental count) already exists.
+    public boolean isAccountActive() {
+        return isActive;
+    }
 
     public int getSize() {
         return carRentals.size();

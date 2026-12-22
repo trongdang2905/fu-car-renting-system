@@ -1,8 +1,12 @@
 package com.trongdang.fucarrentingsystem.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.trongdang.fucarrentingsystem.TestData;
@@ -98,9 +102,28 @@ class SecurityFixesTest {
         Matcher shown = Pattern.compile("Temporary password: ([A-Za-z0-9]+)").matcher(page);
         assertThat(shown.find()).as("temporary password is shown to the admin").isTrue();
 
-        String storedHash = customers.findByEmail("new@example.com").getPassword();
+        Customer created = customers.findByEmail("new@example.com");
+        assertThat(created.isAccountActive()).as("new customers start active").isTrue();
+        String storedHash = created.getPassword();
         assertThat(passwordEncoder.matches("0912345678", storedHash)).isFalse();
         assertThat(passwordEncoder.matches(shown.group(1), storedHash)).isTrue();
+    }
+
+    /** Regression: deleting a customer only sets is_active = false, but login never checked it. */
+    @Test
+    void deactivatedCustomerCannotLogIn() throws Exception {
+        alice.setPassword(passwordEncoder.encode("secret-pass"));
+        alice = customers.save(alice);
+
+        mvc.perform(formLogin("/login").user("alice@example.com").password("secret-pass"))
+                .andExpect(redirectedUrl("/"));
+
+        alice.setActive(false);
+        customers.save(alice);
+
+        mvc.perform(formLogin("/login").user("alice@example.com").password("secret-pass"))
+                .andExpect(unauthenticated())
+                .andExpect(redirectedUrl("/login"));
     }
 
     private static Customer customer(String email) {

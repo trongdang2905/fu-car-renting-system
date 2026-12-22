@@ -36,7 +36,7 @@ public class AuthServiceImpl implements AuthService {
         Account account = new Account();
         account.setName(dto.getEmail());
         account.setRole(Role.CUSTOMER);
-        Customer customer = new Customer().builder()
+        Customer customer = Customer.builder()
                 .customerName(dto.getCustomerName())
                 .mobile(dto.getPhone())
                 .birthday(dto.getDateOfBirth())
