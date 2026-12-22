@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,23 +37,33 @@ public class RentingServiceImpl implements RentingService {
     @Override
     public RentingResponse createCarRental(RentingRequest rentingRequest) {
 
-        //Check start Date was past?
-        LocalDate now = LocalDate.now();
-        if (rentingRequest.getStartDate().isBefore(now)) {
+        LocalDate startDate = rentingRequest.getStartDate();
+        LocalDate endDate = rentingRequest.getEndDate();
+        if (startDate == null || endDate == null) {
+            return new RentingResponse("Start Date and End Date are required!");
+        }
+        if (startDate.isBefore(LocalDate.now())) {
             return new RentingResponse("Start Date Not Valid!");
+        }
+        if (!endDate.isAfter(startDate)) {
+            return new RentingResponse("End Date must be after Start Date!");
         }
         Customer customer = customerRepository.findById(rentingRequest.getCustomerId())
                 .orElseThrow(() -> new RuntimeException("Customer Not Found!"));
         Car car = carRepository.findById(rentingRequest.getCarId())
                 .orElseThrow(() -> new RuntimeException("Car Not Found!"));
-        int rentingDate = rentingRequest.getEndDate().getDayOfYear() - rentingRequest.getStartDate().getDayOfYear();
-        CarRental carRental = new CarRental().builder()
+        if (carRentingRepository.isCarBooked(car.getCarId(), startDate, endDate)) {
+            return new RentingResponse("Car is already booked for these dates!");
+        }
+        // ChronoUnit works across years; getDayOfYear() differences went negative after New Year.
+        long rentalDays = ChronoUnit.DAYS.between(startDate, endDate);
+        CarRental carRental = CarRental.builder()
                 .car(car)
-                .pickupDate(rentingRequest.getStartDate())
+                .pickupDate(startDate)
                 .customer(customer)
-                .returnDate(rentingRequest.getEndDate())
+                .returnDate(endDate)
                 .statusRental(StatusRental.CONFIRMED)
-                .rentPrice(car.getRentPrice().multiply(BigDecimal.valueOf(rentingDate)))
+                .rentPrice(car.getRentPrice().multiply(BigDecimal.valueOf(rentalDays)))
                 .build();
         carRentingRepository.save(carRental);
         return new RentingResponse("Car Rental Created!");

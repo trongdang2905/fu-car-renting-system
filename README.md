@@ -13,7 +13,7 @@ Car rental web application. Customers browse cars and book rentals; administrato
 **Customer**
 - Register and sign in
 - Browse cars and view details with images and reviews
-- Book a car for a date range
+- Book a car for a date range, with protection against double booking
 - View rental history
 
 **Administrator**
@@ -26,7 +26,7 @@ Car rental web application. Customers browse cars and book rentals; administrato
 - Role-based access control with Spring Security
 - Redis caching for car details
 - Layered architecture with service interfaces and implementations
-- CI on GitHub Actions: builds and tests against a real SQL Server container
+- CI on GitHub Actions runs the full test suite on every push and pull request
 
 ## Tech stack
 
@@ -37,6 +37,7 @@ Car rental web application. Customers browse cars and book rentals; administrato
 | Database | Microsoft SQL Server |
 | Cache | Redis |
 | Frontend | Thymeleaf |
+| Testing | JUnit 5, Mockito, Spring Data JPA tests, H2 |
 | CI | GitHub Actions |
 
 ## Architecture
@@ -77,3 +78,15 @@ com.trongdang.fucarrentingsystem
    ./mvnw spring-boot:run
    ```
    Open http://localhost:8080. Tables are created automatically on first start.
+
+## Testing
+
+```bash
+./mvnw test
+```
+
+Tests use an in-memory H2 database, so no SQL Server or Redis is needed. They cover:
+
+- `RentingServiceImplTest`: rental price, date validation and double-booking checks
+- `CarRentingRepositoryTest`: the date-overlap query against a real database, including back-to-back and cancelled rentals
+- `CarServiceImplTest`: Redis cache hits, misses and eviction, and soft delete rules

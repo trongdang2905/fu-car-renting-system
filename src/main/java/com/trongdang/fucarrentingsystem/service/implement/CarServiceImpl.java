@@ -39,17 +39,24 @@ public class CarServiceImpl implements CarService {
     @Override
     public Car findById(Long id) {
 
-        Car car = (Car) redisTemplate.opsForValue().get("car:" + id);
-        if (car != null) {
-            return car;
+        Car cached = (Car) redisTemplate.opsForValue().get(cacheKey(id));
+        if (cached != null) {
+            return cached;
         }
 
-        car = carRepository.findById(id).orElse(null);
-        redisTemplate.opsForValue().set("car:" + id, car);
-        redisTemplate.expire("car:" + id, 10, TimeUnit.MINUTES);
-
-        return carRepository.findById(id)
+        Car car = carRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Car not found"));
+        redisTemplate.opsForValue().set(cacheKey(id), car, 10, TimeUnit.MINUTES);
+        return car;
+    }
+
+    private static String cacheKey(Long carId) {
+        return "car:" + carId;
+    }
+
+    /** Called after every change so the car detail page never shows stale data. */
+    private void evictCache(Long carId) {
+        redisTemplate.delete(cacheKey(carId));
     }
 
     @Override
@@ -142,6 +149,7 @@ public class CarServiceImpl implements CarService {
         car.setStatusCar(dto.getStatusCar());
         car.setDescription(dto.getDescription());
         carRepository.save(car);
+        evictCache(car.getCarId());
         return new UpdateCarResponse(true, "Car updated successfully!");
     }
 
@@ -151,11 +159,14 @@ public class CarServiceImpl implements CarService {
                 .orElseThrow(() -> {
                     throw new RuntimeException("Car not found!");
                 });
+        // A car with rental history is only deactivated, so past rentals still show it.
         if (carRentingRepository.checkCarRentalByCarId(carId)) {
             car.setStatusCar(StatusCar.INACTIVE);
+        } else {
+            car.setStatusCar(StatusCar.DELETED);
         }
-        car.setStatusCar(StatusCar.DELETED);
         carRepository.save(car);
+        evictCache(carId);
         return new DeleteCarResponse(true, "Car deleted successfully!");
     }
 
